@@ -1,0 +1,33 @@
+{
+  "module": "product",
+  "type": "crud",
+  "entity": "Product",
+  "table": "products",
+  "fields": [
+    { "name": "name", "type": "string", "required": true, "min": 1, "max": 150 },
+    { "name": "sku", "type": "string", "required": true, "unique": true, "min": 1, "max": 50 },
+    { "name": "price", "type": "number", "required": true, "min": 0 },
+    { "name": "unit", "type": "string", "required": true, "min": 1, "max": 20 },
+    { "name": "description", "type": "text", "required": false },
+    { "name": "status", "type": "enum", "values": ["ACTIVE", "INACTIVE"], "default": "ACTIVE" }
+  ],
+  "relations": [
+    {
+      "name": "materials",
+      "type": "one-to-many",
+      "target": "ProductMaterial",
+      "mappedBy": "productId",
+      "mode": "separate-endpoint"
+    }
+  ],
+  "features": {
+    "pagination": true,
+    "filter": true,
+    "sort": true,
+    "softDelete": true,
+    "relations": {
+      "materials": { "visibility": "both" }
+    }
+  },
+  "permissions": ["view", "create", "update", "delete", "manage-materials"]
+}

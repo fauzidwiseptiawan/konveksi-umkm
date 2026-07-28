@@ -1,0 +1,71 @@
+{
+  "module": "product",
+  "type": "crud",
+  "entity": "Product",
+  "table": "products",
+  "fields": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "sku",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "required": true,
+      "min": 0
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "values": ["active", "inactive"],
+      "default": "active"
+    }
+  ],
+  "relations": [
+    {
+      "name": "category",
+      "type": "many-to-one",
+      "target": "Category",
+      "foreignKey": "categoryId",
+      "required": true,
+      "mode": "connect"
+    },
+    {
+      "name": "tags",
+      "type": "many-to-many",
+      "target": "Tag",
+      "joinTable": "product_tags",
+      "mode": "connect-disconnect"
+    },
+    {
+      "name": "images",
+      "type": "one-to-many",
+      "target": "ProductImage",
+      "mappedBy": "productId",
+      "mode": "separate-endpoint"
+    }
+  ],
+  "features": {
+    "pagination": true,
+    "filter": true,
+    "sort": true,
+    "softDelete": true,
+    "relations": {
+      "category": { "visibility": "both" },
+      "tags": { "visibility": "list" },
+      "images": { "visibility": "detail" }
+    }
+  },
+  "permissions": ["view", "create", "update", "delete"]
+}
