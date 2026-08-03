@@ -1,94 +1,90 @@
-# 💻 Konveksi Jaya Client (Next.js Frontend)
+# Studio Admin Dashboard
 
-[![Next.js](https://img.shields.io/badge/Next.js-14%2F15-black?logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-18%2F19-61DAFB?logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x%2F4.x-38B2AC?logo=tailwind-css)](https://tailwindcss.com/)
+A modern, responsive, and minimalist admin dashboard built with **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **shadcn/ui** (`radix-nova` style).
 
-Aplikasi web frontend berbasis **Next.js (App Router)** untuk **Sistem Manajemen Order & Produksi Sablon UMKM (Konveksi Jaya)**.
+![Dashboard Screenshot](media/dashboard.png)
 
-Aplikasi ini menyediakan antarmuka pengguna (UI) modern, responsif, dan interaktif untuk Owner/Admin, Staf Produksi, CS/Order, serta Portal Customer.
+## Features
 
----
+- **Framework & Tech**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4.
+- **UI & Styling**: shadcn/ui components (`radix-nova` style), Geist typography, and customizable theme presets (Default, Tangerine, Soft Pop, Neo Brutalism).
+- **Flexible Layouts**: Collapsible sidebar system, configurable layout controls, sticky navbar option, and responsive content layout.
+- **Prebuilt Dashboards & Screens**:
+  - Productivity Dashboard
+  - CRM Dashboard
+  - Finance, Analytics, E-commerce, Logistics, Infrastructure Dashboards
+  - Users & Roles Management
+  - Tasks, Kanban Board, Calendar, Chat, Email, and Invoice pages
+- **State Management & Validation**: Zustand, React Hook Form, Zod.
+- **Data Table**: TanStack Table v8.
+- **Code Quality**: Biome linter & formatter, Husky git hooks.
+- **AI Agent Skill**: Pre-configured agent skill for UI/UX Frontend Design located in `.agents/skills/ui-frontend/`.
 
-## 🚀 Fitur Utama Frontend
+## Project Architecture
 
-1. **Dashboard & Analitik Bisnis**
-   - Ringkasan performa penjualan, status order aktif, alert stok bahan baku kritis, dan grafik keuangan real-time.
-2. **Smart Upload & Visual Mockup Preview**
-   - Interface drag-and-drop untuk upload berkas desain (PNG, SVG, PDF, PSD, AI).
-   - Interactive canvas preview mockup posisi sablon pada kaos/jaket/kemeja.
-3. **Manajemen Order & Tracking Produksi**
-   - Kanban board & pipeline status pesanan (*Quotation*, *DP Paid*, *In-Design*, *In-Production*, *QC*, *Completed*).
-   - Interface detail pesanan dengan histori log produksi.
-4. **Manajemen Stok Bahan Baku (Inventory)**
-   - Form input & penyesuaian stok kain, tinta, dan aksesoris konveksi.
-5. **Customer & Order Portal**
-   - Halaman publik untuk customer melihat quotation, approve desain, dan download invoice pesanan.
-
----
-
-## 🛠️ Tech Stack Frontend
-
-- **Framework:** Next.js (App Router `app/`)
-- **Language:** TypeScript
-- **Styling & Design System:** Tailwind CSS / CSS Modules
-- **State Management & Fetching:** TanStack Query (React Query) / Axios / Fetch API
-- **Icons & UI Utilities:** Lucide React, Radix UI / Shadcn UI
-- **Package Manager:** `pnpm`
-
----
-
-## 📁 Struktur Direktori Client (`client/`)
+This codebase follows a **colocation-based architecture**. Feature-specific components, schemas, and helpers stay close to the route that owns them:
 
 ```text
-client/
-├── src/
-│   ├── app/                   # Next.js App Router (Pages, Layouts, Routes)
-│   │   ├── (auth)/            # Route Group Autentikasi (Login, Register, Reset)
-│   │   ├── (dashboard)/       # Route Group Dashboard Admin (Orders, Inventory, Reports)
-│   │   ├── portal/            # Customer External Portal (Approval Desain & Invoice)
-│   │   ├── layout.tsx         # Root Layout
-│   │   └── page.tsx           # Landing / Redirect Page
-│   ├── components/            # UI Components (Buttons, Modals, Forms, Canvas Preview)
-│   ├── lib/                   # Utility Functions, API Client Axios/Fetch, Auth Token Helper
-│   ├── hooks/                 # Custom React Hooks
-│   ├── types/                 # TypeScript Types & Interfaces (Matching Backend DTOs)
-│   └── styles/                # Global CSS & Tailwind Config
-├── public/                    # Static Assets (Images, Icons, Logos)
-├── .env.example               # Template Environment Variables
-├── next.config.mjs            # Konfigurasi Next.js
-└── package.json               # Dependensi & Scripts Frontend
+src/
+├── app/(main)/dashboard/
+│   ├── <screen>/
+│   │   ├── page.tsx            # Route entry (Server Component)
+│   │   └── _components/        # Screen-specific components & schemas
+│   └── _components/            # Shared dashboard layout components
+├── components/
+│   └── ui/                     # Local shadcn/ui primitives
+├── hooks/                      # Shared custom hooks
+├── lib/                        # Shared utility functions
+└── styles/
+    └── presets/                # Theme presets CSS
 ```
 
----
+## Getting Started
 
-## 🏁 Panduan Memulai Development Frontend
+### Prerequisites
 
-### 1. Prasyarat System
-- Node.js (v18+)
-- pnpm (`npm install -g pnpm`)
-- Backend Service NestJS berjalan di `http://localhost:3000`
+- Node.js 18.x or higher
+- npm 10.x or higher
 
-### 2. Inisialisasi Proyek Next.js (Jika Belum Diinisialisasi)
-Jika folder `client` masih kosong, Anda dapat menginisialisasi Next.js dalam folder `client`:
-```bash
-cd client
-npx create-next-app@latest ./ --typescript --tailwind --eslint --app --src-dir --import-alias "@/*"
-```
+### Installation & Development
 
-### 3. Instalasi Dependensi & Environment
-Salin `.env.example` menjadi `.env.local`:
-```bash
-cp .env.example .env.local
-```
-Isi konfigurasi URL backend NestJS:
-```env
-NEXT_PUBLIC_API_URL="http://localhost:3000/api/v1"
-```
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd admin-dashboard
+   ```
 
-### 4. Menjalankan Server Development Frontend
-```bash
-pnpm dev
-```
-Aplikasi Frontend Next.js akan berjalan di: **`http://localhost:3001`** atau **`http://localhost:3000`**.
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Start development server**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Available Scripts
+
+- `npm run dev` - Starts the Next.js development server
+- `npm run build` - Builds the application for production
+- `npm run check` - Runs Biome code checks
+- `npm run check:fix` - Runs Biome code checks and automatically fixes issues
+- `npm run format` - Formats code using Biome
+- `npm run generate:presets` - Generates theme preset CSS files
+
+## Credits & Acknowledgements
+
+This project is customized and developed upon the open-source template [next-shadcn-admin-dashboard](https://github.com/arhamkhnz/next-shadcn-admin-dashboard) created by **Mohammed Arham Khan** ([@arhamkhnz](https://github.com/arhamkhnz)).
+
+Special thanks to:
+- [Next.js](https://nextjs.org/)
+- [shadcn/ui](https://ui.shadcn.com/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Radix UI](https://www.radix-ui.com/)
+- [Tweakcn](https://tweakcn.com) for theme preset inspirations
+
+## License
+
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
