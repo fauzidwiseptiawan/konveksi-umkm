@@ -26,6 +26,7 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { usePermissions } from "@/hooks/use-permissions";
 import { cn } from "@/lib/utils";
 import type {
   NavBadge,
@@ -83,6 +84,7 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
 
 export function NavMain({ items }: NavMainProps) {
   const path = usePathname();
+  const { hasPermission } = usePermissions();
 
   const isItemActive = (item: NavMainItem) => {
     if (hasSubItems(item)) {
@@ -100,9 +102,30 @@ export function NavMain({ items }: NavMainProps) {
     return item.subItems.some((sub) => path.startsWith(sub.url));
   };
 
+  // Filter kelompok navigasi & item berdasarkan permission dari backend
+  const filteredGroups = items
+    .map((group) => {
+      const visibleItems = group.items.filter((item) => {
+        if (!hasPermission(item.permission)) return false;
+
+        if (hasSubItems(item)) {
+          const visibleSubItems = item.subItems.filter((sub) => hasPermission(sub.permission));
+          return visibleSubItems.length > 0;
+        }
+
+        return true;
+      });
+
+      return {
+        ...group,
+        items: visibleItems,
+      };
+    })
+    .filter((group) => group.items.length > 0);
+
   return (
     <>
-      {items.map((group) => (
+      {filteredGroups.map((group) => (
         <SidebarGroup key={group.id}>
           {group.label && (
             <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
@@ -185,6 +208,9 @@ function NavLinkIcon({ item, showFallback }: NavLinkIconProps) {
 
 function NavDropdownItem({ item, isActive, isSubItemActive }: NavDropdownItemProps) {
   const Icon = item.icon;
+  const { hasPermission } = usePermissions();
+
+  const visibleSubItems = item.subItems.filter((subItem) => hasPermission(subItem.permission));
 
   return (
     <SidebarMenuItem>
@@ -198,7 +224,7 @@ function NavDropdownItem({ item, isActive, isSubItemActive }: NavDropdownItemPro
 
         <DropdownMenuContent side="right" align="start" sideOffset={12} className="w-48">
           <DropdownMenuGroup>
-            {item.subItems.map((subItem) => {
+            {visibleSubItems.map((subItem) => {
               const SubIcon = subItem.icon;
 
               return (
@@ -226,6 +252,9 @@ function NavDropdownItem({ item, isActive, isSubItemActive }: NavDropdownItemPro
 
 function NavCollapsibleItem({ item, isActive, defaultOpen, isSubItemActive }: NavCollapsibleItemProps) {
   const Icon = item.icon;
+  const { hasPermission } = usePermissions();
+
+  const visibleSubItems = item.subItems.filter((subItem) => hasPermission(subItem.permission));
 
   return (
     <Collapsible asChild defaultOpen={defaultOpen} className="group/collapsible">
@@ -241,7 +270,7 @@ function NavCollapsibleItem({ item, isActive, defaultOpen, isSubItemActive }: Na
 
         <CollapsibleContent>
           <SidebarMenuSub>
-            {item.subItems.map((subItem) => {
+            {visibleSubItems.map((subItem) => {
               const SubIcon = subItem.icon;
 
               return (

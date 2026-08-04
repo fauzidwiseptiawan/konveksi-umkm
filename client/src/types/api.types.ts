@@ -31,4 +31,5 @@ export interface ListQueryParams {
   order?: "asc" | "desc";
   search?: string;
   include?: boolean;
+  [key: string]: any;
 }

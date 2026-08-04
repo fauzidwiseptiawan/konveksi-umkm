@@ -25,6 +25,7 @@ export interface NavSubItem {
   badge?: NavBadge;
   disabled?: boolean;
   newTab?: boolean;
+  permission?: string | string[];
 }
 
 interface NavItemBase {
@@ -34,6 +35,7 @@ interface NavItemBase {
   badge?: NavBadge;
   disabled?: boolean;
   newTab?: boolean;
+  permission?: string | string[];
 }
 
 export interface NavMainLinkItem extends NavItemBase {
@@ -61,7 +63,7 @@ export const sidebarItems: NavGroup[] = [
       {
         id: "dashboard",
         title: "Dashboard Utama",
-        url: "/dashboard/productivity",
+        url: "/dashboard",
         icon: LayoutDashboard,
       },
       {
@@ -99,36 +101,42 @@ export const sidebarItems: NavGroup[] = [
         title: "Katalog Produk",
         url: "/dashboard/products",
         icon: Package,
+        permission: "product.view",
       },
       {
         id: "raw-materials",
         title: "Bahan Baku & Stok",
         url: "/dashboard/raw-materials",
         icon: Boxes,
+        permission: "raw-material.view",
       },
       {
         id: "designs",
         title: "Upload & Preview Desain",
         url: "/dashboard/designs",
         icon: ImageIcon,
+        permission: "design.view",
       },
       {
         id: "customers",
         title: "Data Pelanggan",
         url: "/dashboard/customers",
         icon: UserCheck,
+        permission: "customer.view",
       },
       {
         id: "orders",
         title: "Pesanan Konveksi",
         url: "/dashboard/orders",
         icon: ShoppingBag,
+        permission: "order.view",
       },
       {
         id: "invoice",
         title: "Faktur & Tagihan",
         url: "/dashboard/invoice",
         icon: ReceiptText,
+        permission: "invoice.view",
       },
     ],
   },
@@ -141,12 +149,14 @@ export const sidebarItems: NavGroup[] = [
         title: "Pengguna (Users)",
         url: "/dashboard/users",
         icon: Users,
+        permission: "user.view",
       },
       {
         id: "roles",
         title: "Role & Permission",
         url: "/dashboard/roles",
         icon: Lock,
+        permission: "role.view",
       },
     ],
   },

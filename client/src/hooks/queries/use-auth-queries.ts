@@ -10,7 +10,7 @@ export const authKeys = {
   profile: () => [...authKeys.all, "profile"] as const,
 };
 
-// Hook: Ambil profil user
+// Hook: Ambil profil user & sinkronkan ke Auth Store
 export function useProfile() {
   const { isAuthenticated } = useAuthStore();
 
@@ -18,6 +18,9 @@ export function useProfile() {
     queryKey: authKeys.profile(),
     queryFn: async () => {
       const result = await authService.getProfile();
+      if (result.data) {
+        useAuthStore.getState().setUser(result.data);
+      }
       return result.data;
     },
     enabled: isAuthenticated,
@@ -70,23 +73,31 @@ export function useLogout() {
 
 // Hook: Silent refresh (dipanggil saat aplikasi mount)
 export function useSilentRefresh() {
-  const { setAuth, setLoading, logout } = useAuthStore();
+  const { isAuthenticated, accessToken, setAuth, setLoading, logout } = useAuthStore();
 
   return useQuery({
     queryKey: ["auth", "silent-refresh"],
     queryFn: async () => {
+      const currentState = useAuthStore.getState();
+
+      // Jika user sudah terautentikasi dan punya access token di memory, gunakan state yang ada
+      if (currentState.isAuthenticated && currentState.accessToken && currentState.user) {
+        currentState.setLoading(false);
+        return currentState.user;
+      }
+
       try {
         // 1. Coba refresh token
         const refreshResult = await authService.refresh();
-        const accessToken = refreshResult.data.accessToken;
+        const newAccessToken = refreshResult.data.accessToken;
 
         // 2. Set token dulu agar getProfile bisa pakai token
-        useAuthStore.getState().setAccessToken(accessToken);
+        useAuthStore.getState().setAccessToken(newAccessToken);
 
         // 3. Ambil profile dengan token baru
         const profileResult = await authService.getProfile();
 
-        setAuth(profileResult.data, accessToken);
+        setAuth(profileResult.data, newAccessToken);
         return profileResult.data;
       } catch {
         logout();
@@ -95,9 +106,12 @@ export function useSilentRefresh() {
         setLoading(false);
       }
     },
+    enabled: !isAuthenticated || !accessToken,
     retry: false,
-    staleTime: Infinity, // Hanya dijalankan 1x
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    refetchOnReconnect: false,
   });
 }

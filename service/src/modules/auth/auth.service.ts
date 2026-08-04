@@ -171,6 +171,7 @@ export class AuthService {
         name: userProfile.name,
         email: userProfile.email,
         roles: userProfile.roles,
+        permissions: userProfile.permissions,
       },
     };
   }

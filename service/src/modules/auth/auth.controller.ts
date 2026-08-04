@@ -49,7 +49,7 @@ const getCookieOptions = (): CookieOptions => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
   sameSite: "strict",
-  path: "/api/v1/auth",
+  path: "/",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 });
 
@@ -127,7 +127,7 @@ export class AuthController {
     const result = await this.authService.logout(refreshToken);
 
     res.clearCookie("refreshToken", {
-      path: "/api/v1/auth",
+      path: "/",
     });
 
     return result;

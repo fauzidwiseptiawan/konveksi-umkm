@@ -1,6 +1,10 @@
-import { Roles } from "./_components/roles";
-import { roles } from "./_components/roles-table/data";
+import { RolesView } from "./_components/roles-view";
 
-export default function Page() {
-  return <Roles roles={roles} />;
+export const metadata = {
+  title: "Manajemen Role & Hak Akses | Konveksi Maju Prima",
+  description: "Kelola role dan hak akses pengguna sistem konveksi.",
+};
+
+export default function RolesPage() {
+  return <RolesView />;
 }
