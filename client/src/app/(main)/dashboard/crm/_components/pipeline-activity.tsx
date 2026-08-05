@@ -1,57 +1,73 @@
 "use client";
 
+import * as React from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { Order } from "@/types/entities/order.types";
 
-const pipelineChartValues = [34, 38, 31, 47, 42, 51, 44, 40, 58, 46, 43, 49] as const;
+interface PipelineActivityProps {
+  orders?: Order[];
+}
 
 const pipelineChartConfig = {
   qualified: {
-    label: "Qualified",
+    label: "Jumlah Order",
     color: "var(--chart-2)",
   },
 } satisfies ChartConfig;
 
-const axisMonthFormatter = new Intl.DateTimeFormat("en-US", { month: "short" });
-const tooltipMonthFormatter = new Intl.DateTimeFormat("en-US", { month: "short", year: "2-digit" });
+const axisMonthFormatter = new Intl.DateTimeFormat("id-ID", { month: "short" });
+const tooltipMonthFormatter = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" });
 
-function getRollingMonthData(values: readonly number[]) {
-  return values.map((qualified, index) => {
-    const date = new Date();
-    date.setMonth(date.getMonth() - (values.length - 1 - index));
+export function PipelineActivity({ orders = [] }: PipelineActivityProps) {
+  const chartData = React.useMemo(() => {
+    // Generate 6 rolling months
+    const monthsMap = new Map<string, { date: Date; qualified: number }>();
+    const now = new Date();
 
-    return {
-      date: date.toISOString(),
-      qualified,
-    };
-  });
-}
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      monthsMap.set(key, { date: d, qualified: 0 });
+    }
 
-export function PipelineActivity() {
-  const pipelineChartData = getRollingMonthData(pipelineChartValues);
-  const totalQualified = pipelineChartData.reduce((sum, item) => sum + item.qualified, 0);
-  const discoveryCallsBooked = 184;
-  const discoveryProgress = Math.round((discoveryCallsBooked / totalQualified) * 100);
+    orders.forEach((order) => {
+      if (order.orderedAt) {
+        const od = new Date(order.orderedAt);
+        const key = `${od.getFullYear()}-${String(od.getMonth() + 1).padStart(2, "0")}`;
+        if (monthsMap.has(key)) {
+          monthsMap.get(key)!.qualified += 1;
+        }
+      }
+    });
+
+    return Array.from(monthsMap.values()).map((item) => ({
+      date: item.date.toISOString(),
+      qualified: item.qualified,
+    }));
+  }, [orders]);
+
+  const totalOrders = orders.length;
+  const completedOrders = orders.filter((o) => ["DELIVERED", "READY"].includes(o.status)).length;
+  const completionProgress = totalOrders > 0 ? Math.round((completedOrders / totalOrders) * 100) : 0;
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-      <Card className="xl:col-span-12">
+      <Card className="xl:col-span-12 shadow-none">
         <CardHeader>
-          <CardTitle>Qualified Lead Flow</CardTitle>
+          <CardTitle className="text-xl font-bold">Tren Alur Order & Penjualan Konveksi</CardTitle>
           <CardAction>
-            <Select defaultValue="last-12-months">
-              <SelectTrigger size="sm" className="min-w-40">
-                <SelectValue placeholder="Select range" />
+            <Select defaultValue="last-6-months">
+              <SelectTrigger size="sm" className="min-w-40 text-xs">
+                <SelectValue placeholder="Pilih Rentang" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="last-30-days">Last 30 days</SelectItem>
-                  <SelectItem value="last-quarter">Last quarter</SelectItem>
-                  <SelectItem value="last-12-months">Last 12 months</SelectItem>
+                  <SelectItem value="last-6-months">6 Bulan Terakhir</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -60,7 +76,7 @@ export function PipelineActivity() {
         <CardContent>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <ChartContainer config={pipelineChartConfig} className="h-72 w-full lg:col-span-8">
-              <BarChart data={pipelineChartData} margin={{ left: 0, right: 0, top: 0, bottom: 0 }} barSize={38}>
+              <BarChart data={chartData} margin={{ left: 0, right: 0, top: 0, bottom: 0 }} barSize={38}>
                 <defs>
                   <pattern
                     id="crm-qualified-pattern"
@@ -109,36 +125,36 @@ export function PipelineActivity() {
               </BarChart>
             </ChartContainer>
 
-            <div className="flex flex-col gap-5 rounded-lg p-4 lg:col-span-4">
+            <div className="flex flex-col gap-5 rounded-lg border bg-muted/30 p-4 lg:col-span-4">
               <div className="flex flex-col gap-1">
-                <div className="font-medium text-4xl tabular-nums leading-none">
-                  {totalQualified} <span className="font-normal text-lg text-muted-foreground">leads</span>
+                <div className="font-bold text-4xl tabular-nums leading-none">
+                  {totalOrders} <span className="font-normal text-base text-muted-foreground">Order</span>
                 </div>
-                <p className="text-muted-foreground text-sm">Total qualified leads captured over the last 12 months.</p>
+                <p className="text-muted-foreground text-xs">Total SPK / pesanan terdaftar pada sistem ERP.</p>
               </div>
 
-              <div className="flex flex-col gap-3 rounded-lg border border-border/60 p-3">
-                <div className="text-[11px] text-muted-foreground uppercase tracking-widest">
-                  Discovery Calls Booked
+              <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
+                <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Pesanan Selesai / Siap Kirim
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <div className="font-medium text-2xl tabular-nums leading-none">
-                    {discoveryCallsBooked} <span className="font-normal text-muted-foreground text-sm">meetings</span>
+                  <div className="font-bold text-2xl tabular-nums leading-none">
+                    {completedOrders} <span className="font-normal text-muted-foreground text-xs">SPK Selesai</span>
                   </div>
-                  <p className="text-muted-foreground text-sm">
-                    {discoveryProgress}% of qualified leads booked a first call.
+                  <p className="text-muted-foreground text-xs">
+                    {completionProgress}% dari total order telah selesai diproduksi/dikirim.
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-2 pt-0.5">
                   <Progress
-                    value={discoveryProgress}
+                    value={completionProgress}
                     className="h-2.5 bg-chart-2/12 *:data-[slot='progress-indicator']:bg-chart-2"
                   />
                   <div className="flex items-center justify-between text-xs">
-                    <div className="font-medium tabular-nums">{discoveryCallsBooked} booked</div>
-                    <div className="text-muted-foreground tabular-nums">{totalQualified} qualified</div>
+                    <div className="font-medium tabular-nums">{completedOrders} Selesai</div>
+                    <div className="text-muted-foreground tabular-nums">{totalOrders} Total SPK</div>
                   </div>
                 </div>
               </div>

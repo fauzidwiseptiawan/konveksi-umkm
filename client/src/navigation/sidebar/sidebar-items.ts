@@ -58,7 +58,7 @@ export interface NavGroup {
 export const sidebarItems: NavGroup[] = [
   {
     id: 1,
-    label: "Ringkasan & Aktivitas",
+    label: "Ringkasan & Operasional",
     items: [
       {
         id: "dashboard",
@@ -67,14 +67,21 @@ export const sidebarItems: NavGroup[] = [
         icon: LayoutDashboard,
       },
       {
+        id: "crm",
+        title: "CRM & Pelanggan",
+        url: "/dashboard/crm",
+        icon: UserCheck,
+        permission: "customer.view",
+      },
+      {
         id: "chat",
-        title: "Pesan Chat",
+        title: "Pesan & Chat Internal",
         url: "/dashboard/chat",
         icon: MessageSquare,
       },
       {
         id: "calendar",
-        title: "Jadwal Produksi",
+        title: "Jadwal & Kalender Produksi",
         url: "/dashboard/calendar",
         icon: Calendar,
       },
@@ -84,17 +91,11 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/kanban",
         icon: Kanban,
       },
-      {
-        id: "tasks",
-        title: "Daftar Tugas",
-        url: "/dashboard/tasks",
-        icon: CheckSquare,
-      },
     ],
   },
   {
     id: 2,
-    label: "Master Data Konveksi",
+    label: "Produksi & Inventaris",
     items: [
       {
         id: "products",
@@ -112,28 +113,14 @@ export const sidebarItems: NavGroup[] = [
       },
       {
         id: "designs",
-        title: "Upload & Preview Desain",
+        title: "Desain & Mockup",
         url: "/dashboard/designs",
         icon: ImageIcon,
         permission: "design.view",
       },
       {
-        id: "customers",
-        title: "Data Pelanggan",
-        url: "/dashboard/customers",
-        icon: UserCheck,
-        permission: "customer.view",
-      },
-      {
-        id: "orders",
-        title: "Pesanan Konveksi",
-        url: "/dashboard/orders",
-        icon: ShoppingBag,
-        permission: "order.view",
-      },
-      {
         id: "invoice",
-        title: "Faktur & Tagihan",
+        title: "Faktur & Keuangan",
         url: "/dashboard/invoice",
         icon: ReceiptText,
         permission: "invoice.view",
@@ -142,18 +129,18 @@ export const sidebarItems: NavGroup[] = [
   },
   {
     id: 3,
-    label: "Manajemen Sistem",
+    label: "Pengaturan Sistem",
     items: [
       {
         id: "users",
-        title: "Pengguna (Users)",
+        title: "Manajemen Pengguna",
         url: "/dashboard/users",
         icon: Users,
         permission: "user.view",
       },
       {
         id: "roles",
-        title: "Role & Permission",
+        title: "Peran & Hak Akses",
         url: "/dashboard/roles",
         icon: Lock,
         permission: "role.view",

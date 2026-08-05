@@ -1,0 +1,215 @@
+import * as React from "react";
+import Link from "next/link";
+import { format } from "date-fns";
+import { id as localeID } from "date-fns/locale";
+import {
+  Calendar as CalendarIcon,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Package,
+  User,
+  AlertCircle,
+  Tag,
+} from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import type { Order } from "@/types/entities/order.types";
+
+interface EventDetailDialogProps {
+  order: Order | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+const STATUS_BADGE_VARIANTS: Record<
+  string,
+  { label: string; variant: "default" | "secondary" | "destructive" | "outline" }
+> = {
+  PENDING: { label: "Pending", variant: "secondary" },
+  CONFIRMED: { label: "Dikonfirmasi", variant: "default" },
+  DESIGN: { label: "Approval Desain", variant: "outline" },
+  IN_PRODUCTION: { label: "Dalam Produksi", variant: "default" },
+  QC: { label: "Quality Control", variant: "outline" },
+  READY: { label: "Siap Kirim", variant: "default" },
+  DELIVERED: { label: "Terkirim", variant: "default" },
+  CANCELLED: { label: "Dibatalkan", variant: "destructive" },
+};
+
+export function EventDetailDialog({
+  order,
+  open,
+  onOpenChange,
+}: EventDetailDialogProps) {
+  if (!order) return null;
+
+  const now = new Date();
+  const deadlineDate = order.deadline ? new Date(order.deadline) : null;
+  
+  let deadlineBadge = null;
+  if (deadlineDate && !["DELIVERED", "CANCELLED"].includes(order.status)) {
+    const diffMs = deadlineDate.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffMs / (1000 * 3600 * 24));
+
+    if (diffDays < 0) {
+      deadlineBadge = (
+        <Badge variant="destructive" className="gap-1">
+          <AlertCircle className="size-3" />
+          Overdue ({Math.abs(diffDays)} hari terlewat)
+        </Badge>
+      );
+    } else if (diffDays <= 3) {
+      deadlineBadge = (
+        <Badge variant="outline" className="border-amber-500 bg-amber-500/10 text-amber-600 gap-1 dark:text-amber-400">
+          <Clock className="size-3" />
+          Tenggat H-{diffDays}
+        </Badge>
+      );
+    } else {
+      deadlineBadge = (
+        <Badge variant="outline" className="border-emerald-500 bg-emerald-500/10 text-emerald-600 gap-1 dark:text-emerald-400">
+          <CheckCircle2 className="size-3" />
+          Tepat Waktu (H-{diffDays})
+        </Badge>
+      );
+    }
+  }
+
+  const formatCurrency = (val: number) =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(val);
+
+  const statusConfig = STATUS_BADGE_VARIANTS[order.status] ?? {
+    label: order.status,
+    variant: "outline",
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg sm:max-w-xl">
+        <DialogHeader>
+          <div className="flex items-center justify-between gap-2 pr-6">
+            <Badge variant="outline" className="font-mono text-xs">
+              {order.orderNumber}
+            </Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
+              {deadlineBadge}
+            </div>
+          </div>
+          <DialogTitle className="text-xl font-bold mt-2">
+            Pesanan: {order.customer?.name ?? "Pelanggan Unnamed"}
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            Dibuat pada {format(new Date(order.orderedAt), "dd MMMM yyyy, HH:mm", { locale: localeID })}
+          </DialogDescription>
+        </DialogHeader>
+
+        <Separator />
+
+        <div className="grid gap-4 py-2 text-sm">
+          {/* Section Customer & Production Specs */}
+          <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/40 p-3">
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <User className="size-3" /> Pelanggan
+              </span>
+              <span className="font-medium">{order.customer?.name}</span>
+              {order.customer?.phone && (
+                <span className="text-xs text-muted-foreground">{order.customer.phone}</span>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <Tag className="size-3" /> Spesifikasi Sablon
+              </span>
+              <span className="font-medium">
+                {order.sablonTechnique || "Standar / Custom"}
+              </span>
+              {order.colorCount && (
+                <span className="text-xs text-muted-foreground">
+                  {order.colorCount} Warna Sablon
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1 col-span-2 pt-2 border-t">
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <CalendarIcon className="size-3" /> Tanggal Deadline Pengiriman
+              </span>
+              <span className="font-semibold text-foreground">
+                {order.deadline
+                  ? format(new Date(order.deadline), "EEEE, dd MMMM yyyy", { locale: localeID })
+                  : "Belum Diatur"}
+              </span>
+            </div>
+          </div>
+
+          {/* Rincian Item Pakaian */}
+          <div>
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
+              <Package className="size-3.5" /> Rincian Item Pakaian ({order.items?.length ?? 0} Item)
+            </h4>
+            {order.items && order.items.length > 0 ? (
+              <div className="max-h-40 overflow-y-auto rounded-md border text-xs divide-y">
+                {order.items.map((item) => (
+                  <div key={item.id} className="flex items-center justify-between p-2">
+                    <div>
+                      <span className="font-medium">{item.product?.name ?? "Item Konveksi"}</span>
+                      {item.size && (
+                        <Badge variant="secondary" className="ml-2 px-1.5 py-0 text-[10px]">
+                          {item.size}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <span className="font-semibold">{item.quantity} pcs</span>
+                      <span className="text-muted-foreground block text-[10px]">
+                        @{formatCurrency(Number(item.unitPrice))}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground italic">Belum ada rincian item produk.</p>
+            )}
+          </div>
+
+          {/* Summary Total */}
+          <div className="flex items-center justify-between rounded-lg bg-primary/5 p-3 border border-primary/20">
+            <span className="font-medium text-xs text-muted-foreground">Total Nilai Order</span>
+            <span className="text-base font-bold text-primary">
+              {formatCurrency(Number(order.totalAmount))}
+            </span>
+          </div>
+        </div>
+
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Tutup
+          </Button>
+          <Button asChild>
+            <Link href="/dashboard/crm">
+              Lihat Detail Order <ExternalLink className="ml-1.5 size-3.5" />
+            </Link>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

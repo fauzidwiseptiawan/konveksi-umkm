@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { DataTable, useDataTable } from "@/components/ui/data-table";
@@ -83,11 +83,46 @@ export function RolesView() {
   // Parsing data payload
   const roles: Role[] = Array.isArray(rolesData) ? rolesData : [];
 
-  // Filter & client-side sorting if backend provides list
-  const filteredRoles = roles.filter(
-    (r) =>
-      r.name.toLowerCase().includes(search.toLowerCase()) ||
-      r.code.toLowerCase().includes(search.toLowerCase()),
+  // 1. Search Filter
+  const filteredRoles = useMemo(() => {
+    if (!search.trim()) return roles;
+    const query = search.toLowerCase().trim();
+    return roles.filter(
+      (r) =>
+        r.name.toLowerCase().includes(query) ||
+        r.code.toLowerCase().includes(query) ||
+        (r.description && r.description.toLowerCase().includes(query)),
+    );
+  }, [roles, search]);
+
+  // 2. Client-side Sorting
+  const sortedRoles = useMemo(() => {
+    return [...filteredRoles].sort((a, b) => {
+      const aVal = String(a[sort as keyof Role] ?? "").toLowerCase();
+      const bVal = String(b[sort as keyof Role] ?? "").toLowerCase();
+
+      if (aVal < bVal) return order === "asc" ? -1 : 1;
+      if (aVal > bVal) return order === "asc" ? 1 : -1;
+      return 0;
+    });
+  }, [filteredRoles, sort, order]);
+
+  // 3. Client-side Pagination & Meta
+  const totalItems = sortedRoles.length;
+  const totalPages = Math.ceil(totalItems / limit) || 1;
+  const paginatedRoles = useMemo(() => {
+    const start = (page - 1) * limit;
+    return sortedRoles.slice(start, start + limit);
+  }, [sortedRoles, page, limit]);
+
+  const meta = useMemo(
+    () => ({
+      page,
+      limit,
+      total: totalItems,
+      totalPages,
+    }),
+    [page, limit, totalItems, totalPages],
   );
 
   // Custom hook untuk kolom tabel
@@ -117,7 +152,8 @@ export function RolesView() {
       {/* Reusable Standard DataTable */}
       <DataTable
         columns={columns}
-        data={filteredRoles}
+        data={paginatedRoles}
+        meta={meta}
         isLoading={isLoading}
         isFetching={isFetching}
         isError={isError}

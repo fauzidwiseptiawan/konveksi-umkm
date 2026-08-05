@@ -50,6 +50,7 @@ Gunakan tombol **Authorize** di atas untuk memasukkan JWT Access Token dari endp
       "bearer",
     )
     .addTag("Authentication", "Endpoint Autentikasi, Register, Login, Refresh Token, Reset Password & Profile")
+    .addTag("Roles & Permissions", "Manajemen Role-Based Access Control (RBAC) & Hak Akses User")
     .addTag("Customers", "Manajemen Data Pelanggan / Client Konveksi")
     .addTag("Raw Materials", "Manajemen Stok & Harga Bahan Baku (Kain, Tinta, Aksesoris)")
     .addTag("Products", "Manajemen Katalog Produk & Komposisi Bahan (BOM)")

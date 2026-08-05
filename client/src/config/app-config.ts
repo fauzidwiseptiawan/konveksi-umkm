@@ -3,12 +3,12 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "Studio Admin",
+  name: "ERP Konveksi",
   version: packageJson.version,
-  copyright: `© ${currentYear}, Studio Admin.`,
+  copyright: `© ${currentYear}, ERP Konveksi.`,
   meta: {
-    title: "Studio Admin - Modern Next.js Dashboard Starter Template",
+    title: "ERP Konveksi - Sistem Manajemen Produksi & Operasional Konveksi",
     description:
-      "Studio Admin is a modern, open-source dashboard starter template built with Next.js 16, Tailwind CSS v4, and shadcn/ui. Perfect for SaaS apps, admin panels, and internal tools—fully customizable and production-ready.",
+      "Sistem ERP Konveksi Terpadu untuk Manajemen Produksi, Stok Bahan Baku, Katalog Produk, CRM Pelanggan, dan Keuangan.",
   },
 };

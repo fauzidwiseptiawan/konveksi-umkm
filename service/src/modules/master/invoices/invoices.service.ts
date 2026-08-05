@@ -93,6 +93,7 @@ export class InvoicesService {
           items: { include: { product: true } },
         },
       },
+      payments: true,
     });
 
     if (!invoice) {

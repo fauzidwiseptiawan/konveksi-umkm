@@ -1,45 +1,26 @@
-export type ColumnId = "ideas" | "planned" | "building" | "qa" | "shipped";
+import type { Order, OrderStatus } from "@/types/entities/order.types";
+
+export type ColumnId = OrderStatus;
 
 export type Column = {
   id: ColumnId;
   title: string;
-};
-
-export type TaskTeam =
-  | "Backend"
-  | "Data"
-  | "Design"
-  | "Docs"
-  | "Finance Ops"
-  | "Platform"
-  | "Product"
-  | "QA"
-  | "Security";
-
-export type TaskPriority = "High" | "Medium" | "Low";
-
-export type TaskInsightLabel = "Attachments" | "Comments" | "Documents";
-
-export type TaskInsight = {
-  label: TaskInsightLabel;
-  count: number;
-};
-
-export type TaskOwnerProfile = {
-  name: string;
-  tone: string;
+  description?: string;
+  badgeColor?: string;
 };
 
 export type Task = {
-  id: string;
-  title: string;
-  description: string;
-  priority: TaskPriority;
-  dueDate: string;
-  progress: number;
-  owner: TaskOwnerProfile;
-  team: TaskTeam;
-  insights: TaskInsight[];
+  id: string; // Order UUID
+  orderNumber: string;
+  customerName: string;
+  customerPhone?: string;
+  sablonTechnique?: string;
+  totalAmount: number;
+  deadline?: string;
+  itemCount: number;
+  notes?: string;
+  status: OrderStatus;
+  rawOrder: Order;
 };
 
 export type BoardState = Record<ColumnId, Task[]>;

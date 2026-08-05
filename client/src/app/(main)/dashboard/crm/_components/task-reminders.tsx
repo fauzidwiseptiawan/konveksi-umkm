@@ -1,100 +1,123 @@
-import { CalendarDays, CalendarRange } from "lucide-react";
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { format } from "date-fns";
+import { id as localeID } from "date-fns/locale";
+import { CalendarDays, Clock, Package } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import type { Order } from "@/types/entities/order.types";
 
-const proposalSent = 12;
-const proposalGoal = 18;
-const proposalProgressPercentage = Math.round((proposalSent / proposalGoal) * 100);
-const proposalGoalBarCount = 42;
-const activeProposalBars = Math.round((proposalSent / proposalGoal) * proposalGoalBarCount);
+interface TaskRemindersProps {
+  orders?: Order[];
+}
 
-const proposalGoalBars = Array.from({ length: proposalGoalBarCount }, (_, index) => ({
-  id: `proposal-goal-${index + 1}`,
-  active: index < activeProposalBars,
-}));
+export function TaskReminders({ orders = [] }: TaskRemindersProps) {
+  const upcomingOrders = React.useMemo(() => {
+    return orders
+      .filter((o) => o.deadline && !["DELIVERED", "CANCELLED"].includes(o.status))
+      .sort((a, b) => new Date(a.deadline!).getTime() - new Date(b.deadline!).getTime())
+      .slice(0, 3);
+  }, [orders]);
 
-export function TaskReminders() {
+  const currentMonthOrders = orders.length;
+  const targetMonthlyGoal = Math.max(20, currentMonthOrders + 5);
+  const progressPercentage = Math.min(100, Math.round((currentMonthOrders / targetMonthlyGoal) * 100));
+
+  const totalBars = 36;
+  const activeBars = Math.round((progressPercentage / 100) * totalBars);
+
   return (
     <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-      <Card className="xl:col-span-8">
+      <Card className="xl:col-span-8 shadow-none">
         <CardHeader>
-          <CardTitle>Upcoming Meetings</CardTitle>
+          <CardTitle className="text-xl font-bold">Tenggat Pengiriman Mendatang</CardTitle>
           <CardAction>
-            <Button variant="outline" size="sm">
-              <CalendarDays data-icon="inline-start" />
-              View Calendar
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/dashboard/calendar">
+                <CalendarDays className="size-4 mr-1.5" />
+                Buka Kalender
+              </Link>
             </Button>
           </CardAction>
         </CardHeader>
         <CardContent>
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-muted-foreground text-xs tabular-nums">
-              <div className="flex flex-col items-center gap-1">
-                <span>08:45</span>
-                <span className="h-2 w-px bg-border" />
-              </div>
-              <div className="flex flex-col items-center gap-1">
-                <span>09:00</span>
-                <span className="h-2 w-px bg-border" />
-              </div>
-              <div className="flex flex-col items-center gap-1">
-                <span>10:00</span>
-                <span className="h-2 w-px bg-border" />
-              </div>
-              <div className="flex flex-col items-center gap-1">
-                <span>10:20</span>
-                <span className="h-2 w-px bg-border" />
-              </div>
-            </div>
-
-            <div className="relative h-14">
-              <div className="absolute inset-x-3 top-1/2 h-px -translate-y-1/2 bg-border/80" />
-              <div className="absolute top-2 bottom-2 left-[22%] flex w-[44%] items-center rounded-lg bg-primary px-2 text-primary-foreground shadow-sm">
-                <div className="flex items-center gap-2">
-                  <div className="flex size-7 items-center justify-center rounded-full bg-background text-primary">
-                    <CalendarRange className="size-3.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate font-medium text-primary-foreground text-xs leading-none">
-                      Product demo with Tim
+          {upcomingOrders.length > 0 ? (
+            <div className="space-y-2">
+              {upcomingOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="flex items-center justify-between rounded-lg border bg-muted/30 p-2.5 text-xs"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary font-bold">
+                      <Package className="size-4" />
                     </div>
-                    <div className="truncate text-[10px] text-primary-foreground/75">Weblabs Studio</div>
+                    <div>
+                      <span className="font-bold text-foreground text-sm block">
+                        {order.orderNumber} - {order.customer?.name ?? "Pelanggan"}
+                      </span>
+                      <span className="text-muted-foreground text-xs">
+                        Teknik Sablon: {order.sablonTechnique || "Standar"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 text-right">
+                    <div>
+                      <span className="font-semibold text-xs flex items-center gap-1 justify-end text-amber-600 dark:text-amber-400">
+                        <Clock className="size-3" />
+                        {order.deadline
+                          ? format(new Date(order.deadline), "dd MMM yyyy", { locale: localeID })
+                          : "-"}
+                      </span>
+                      <Badge variant="outline" className="text-[10px] mt-0.5 px-1.5 py-0">
+                        {order.status}
+                      </Badge>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="absolute top-4 bottom-4 left-[64%] w-1 rounded-full bg-background/90" />
+              ))}
             </div>
-          </div>
+          ) : (
+            <div className="flex h-20 items-center justify-center text-xs text-muted-foreground italic border rounded-lg">
+              Belum ada tenggat pengiriman pesanan terdekat.
+            </div>
+          )}
         </CardContent>
       </Card>
 
-      <Card className="xl:col-span-4">
+      <Card className="xl:col-span-4 shadow-none">
         <CardHeader>
-          <CardTitle>Monthly Proposal Goal</CardTitle>
+          <CardTitle className="text-xl font-bold">Target Pesanan Bulanan</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-1">
+        <CardContent className="flex flex-col gap-2">
           <div className="flex items-end justify-between gap-3">
-            <div className="font-medium text-2xl tabular-nums leading-none">
-              {proposalSent} <span className="font-normal text-base text-muted-foreground">sent</span>
+            <div className="font-bold text-3xl tabular-nums leading-none">
+              {currentMonthOrders} <span className="font-normal text-sm text-muted-foreground">pesanan</span>
             </div>
-            <div className="text-muted-foreground text-sm tabular-nums">{proposalGoal} target</div>
+            <div className="text-muted-foreground text-xs tabular-nums">
+              Target: {targetMonthlyGoal} SPK
+            </div>
           </div>
-          <div className="flex h-10 w-full items-end gap-0.5">
-            {proposalGoalBars.map((bar) => (
-              <div key={bar.id} className="flex flex-1 justify-center">
+          <div className="flex h-8 w-full items-end gap-0.5 my-1">
+            {Array.from({ length: totalBars }).map((_, index) => (
+              <div key={index} className="flex flex-1 justify-center">
                 <div
                   className={cn(
-                    "h-10 w-1.5 rounded-full",
-                    bar.active ? "bg-muted-foreground/75" : "bg-muted-foreground/25",
+                    "h-8 w-1 rounded-full",
+                    index < activeBars ? "bg-primary" : "bg-muted-foreground/20"
                   )}
                 />
               </div>
             ))}
           </div>
-          <p className="text-muted-foreground text-sm">
-            {proposalProgressPercentage}% of this month&apos;s proposal target reached.
+          <p className="text-muted-foreground text-xs">
+            {progressPercentage}% dari target pesanan konveksi bulan ini tercapai.
           </p>
         </CardContent>
       </Card>

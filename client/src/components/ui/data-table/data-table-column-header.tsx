@@ -13,8 +13,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-interface DataTableColumnHeaderProps<TData, TValue>
-  extends React.HTMLAttributes<HTMLDivElement> {
+interface DataTableColumnHeaderProps<
+  TData,
+  TValue,
+> extends React.HTMLAttributes<HTMLDivElement> {
   column?: Column<TData, TValue>;
   title: string;
   sortKey?: string;
@@ -109,19 +111,28 @@ export function DataTableColumnHeader<TData, TValue>({
             )}
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="rounded-xl min-w-[150px]">
-          <DropdownMenuItem onClick={handleSetAsc} className="text-xs cursor-pointer">
+        <DropdownMenuContent align="start" className="rounded-xl min-w-37.5">
+          <DropdownMenuItem
+            onClick={handleSetAsc}
+            className="text-xs cursor-pointer"
+          >
             <ArrowUp className="mr-2 size-3.5 text-muted-foreground" />
             Ascending (A-Z)
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleSetDesc} className="text-xs cursor-pointer">
+          <DropdownMenuItem
+            onClick={handleSetDesc}
+            className="text-xs cursor-pointer"
+          >
             <ArrowDown className="mr-2 size-3.5 text-muted-foreground" />
             Descending (Z-A)
           </DropdownMenuItem>
           {isSorted && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleReset} className="text-xs cursor-pointer text-muted-foreground">
+              <DropdownMenuItem
+                onClick={handleReset}
+                className="text-xs cursor-pointer text-muted-foreground"
+              >
                 <RotateCcw className="mr-2 size-3.5" />
                 Reset Pengurutan
               </DropdownMenuItem>

@@ -1,9 +1,11 @@
 "use client";
 
-import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { GripVertical, MoreVertical, Plus } from "lucide-react";
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { SortableTaskCard } from "./sortable-task-card";
@@ -15,7 +17,7 @@ interface KanbanColumnProps {
 }
 
 export function KanbanColumn({ column, tasks }: KanbanColumnProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } = useSortable({
+  const { setNodeRef, isOver } = useSortable({
     id: column.id,
     data: { type: "column", columnId: column.id },
   });
@@ -23,50 +25,42 @@ export function KanbanColumn({ column, tasks }: KanbanColumnProps) {
   return (
     <section
       ref={setNodeRef}
-      style={{
-        transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
-        transition,
-      }}
       className={cn(
-        "flex min-h-0 flex-col rounded-t-xl border bg-muted/50 transition-colors",
-        isOver && "bg-muted/70",
-        isDragging && "opacity-60",
+        "flex w-72 shrink-0 min-h-125 flex-col rounded-2xl border border-border/50 bg-muted/40 p-3 transition-colors",
+        isOver && "bg-muted/80 border-primary/40",
       )}
     >
-      <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3">
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-0.5">
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="-ml-2 cursor-grab text-foreground/70 active:cursor-grabbing"
-              aria-label={`Drag ${column.title} column`}
-              {...attributes}
-              {...listeners}
-            >
-              <GripVertical />
-            </Button>
-            <h2 className="truncate font-medium text-base leading-none">{column.title}</h2>
-          </div>
-          <p className="text-muted-foreground text-sm tabular-nums leading-none">
-            {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
-          </p>
+      {/* Column Header */}
+      <div className="flex items-center justify-between pb-3 px-1">
+        <div className="flex items-center gap-2">
+          <h2 className="font-semibold text-sm text-foreground tracking-tight">
+            {column.title}
+          </h2>
+          <span className="flex size-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">
+            {tasks.length}
+          </span>
         </div>
-        <div className="-mr-2 flex items-center gap-0.5 text-muted-foreground">
-          <Button variant="ghost" size="icon-sm" aria-label={`Add task to ${column.title}`}>
-            <Plus />
-          </Button>
-          <Button variant="ghost" size="icon-sm" aria-label={`${column.title} column actions`}>
-            <MoreVertical />
-          </Button>
-        </div>
+        {column.description && (
+          <span className="text-[10px] text-muted-foreground truncate max-w-28">
+            {column.description}
+          </span>
+        )}
       </div>
 
-      <SortableContext items={tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
-        <div className="scrollbar-thin flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3 [scrollbar-color:var(--border)_transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1">
+      {/* Sortable Tasks */}
+      <SortableContext
+        items={tasks.map((task) => task.id)}
+        strategy={verticalListSortingStrategy}
+      >
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
           {tasks.map((task) => (
             <SortableTaskCard key={task.id} task={task} columnId={column.id} />
           ))}
+          {tasks.length === 0 && (
+            <div className="flex h-32 flex-col items-center justify-center rounded-xl border border-dashed border-border/60 bg-background/50 p-4 text-center">
+              <span className="text-muted-foreground/60 text-xs">Kosong</span>
+            </div>
+          )}
         </div>
       </SortableContext>
     </section>

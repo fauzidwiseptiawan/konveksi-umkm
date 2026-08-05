@@ -49,9 +49,15 @@ export function DataTablePagination({
       <div className="flex-1 text-xs text-muted-foreground">
         {total > 0 ? (
           <span>
-            Menampilkan <strong className="font-semibold text-foreground">{startItem}</strong> -{" "}
-            <strong className="font-semibold text-foreground">{endItem}</strong> dari{" "}
-            <strong className="font-semibold text-foreground">{total}</strong> data
+            Menampilkan{" "}
+            <strong className="font-semibold text-foreground">
+              {startItem}
+            </strong>{" "}
+            -{" "}
+            <strong className="font-semibold text-foreground">{endItem}</strong>{" "}
+            dari{" "}
+            <strong className="font-semibold text-foreground">{total}</strong>{" "}
+            data
           </span>
         ) : (
           <span>Tidak ada data untuk ditampilkan</span>
@@ -61,7 +67,9 @@ export function DataTablePagination({
       <div className="flex flex-wrap items-center gap-6 lg:gap-8">
         {/* Page size selector */}
         <div className="flex items-center space-x-2">
-          <p className="text-xs font-medium text-muted-foreground">Baris per halaman</p>
+          <p className="text-xs font-medium text-muted-foreground">
+            Baris per halaman
+          </p>
           <Select
             value={String(limit)}
             onValueChange={(value) => {
@@ -69,12 +77,16 @@ export function DataTablePagination({
               onPageChange(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[70px] text-xs">
+            <SelectTrigger className="h-8 w-17.5 text-xs">
               <SelectValue placeholder={String(limit)} />
             </SelectTrigger>
             <SelectContent side="top">
               {pageSizeOptions.map((pageSize) => (
-                <SelectItem key={pageSize} value={String(pageSize)} className="text-xs">
+                <SelectItem
+                  key={pageSize}
+                  value={String(pageSize)}
+                  className="text-xs"
+                >
                   {pageSize}
                 </SelectItem>
               ))}
@@ -84,7 +96,7 @@ export function DataTablePagination({
 
         {/* Page counter & Navigation buttons */}
         <div className="flex items-center space-x-2">
-          <div className="flex w-[100px] items-center justify-center text-xs font-medium text-muted-foreground">
+          <div className="flex w-25 items-center justify-center text-xs font-medium text-muted-foreground">
             Halaman {page} dari {totalPages}
           </div>
           <div className="flex items-center space-x-1">

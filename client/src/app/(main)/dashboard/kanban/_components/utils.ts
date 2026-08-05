@@ -1,19 +1,28 @@
-import { columnIds } from "./data";
-import type { BoardState, ColumnId } from "./types";
+import { KANBAN_COLUMN_IDS } from "./kanban-constants";
+import type { BoardState, ColumnId, Task } from "./types";
 
 function isColumnId(id: string): id is ColumnId {
-  return columnIds.includes(id as ColumnId);
+  return KANBAN_COLUMN_IDS.includes(id as ColumnId);
 }
 
-export function findColumnId(board: BoardState, id: string): ColumnId | undefined {
+export function findColumnId(
+  board: BoardState,
+  id: string,
+): ColumnId | undefined {
   if (isColumnId(id)) return id;
-  return columnIds.find((columnId) => board[columnId].some((task) => task.id === id));
+  return KANBAN_COLUMN_IDS.find(
+    (columnId) =>
+      board[columnId] && board[columnId].some((task: Task) => task.id === id),
+  );
 }
 
-export function findTask(board: BoardState, id: string) {
-  for (const columnId of columnIds) {
-    const task = board[columnId].find((item) => item.id === id);
-    if (task) return task;
+export function findTask(board: BoardState, id: string): Task | undefined {
+  for (const columnId of KANBAN_COLUMN_IDS) {
+    const tasks = board[columnId];
+    if (tasks) {
+      const task = tasks.find((item: Task) => item.id === id);
+      if (task) return task;
+    }
   }
   return undefined;
 }
