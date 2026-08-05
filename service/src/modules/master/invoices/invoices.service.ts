@@ -69,6 +69,14 @@ export class InvoicesService {
                   include: {
                     customer: true,
                     items: { include: { product: true } },
+                    design: {
+                      include: {
+                        revisions: {
+                          orderBy: { versionNumber: "desc" as const },
+                          take: 1,
+                        },
+                      },
+                    },
                   },
                 },
                 payments: true,
@@ -91,6 +99,14 @@ export class InvoicesService {
         include: {
           customer: true,
           items: { include: { product: true } },
+          design: {
+            include: {
+              revisions: {
+                orderBy: { versionNumber: "desc" as const },
+                take: 1,
+              },
+            },
+          },
         },
       },
       payments: true,

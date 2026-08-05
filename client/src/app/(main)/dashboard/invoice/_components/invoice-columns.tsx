@@ -11,6 +11,8 @@ import { DataTableColumnHeader } from "@/components/ui/data-table";
 import type { Invoice } from "@/types/entities/invoice.types";
 import { InvoiceActions } from "./invoice-actions";
 
+import Link from "next/link";
+
 interface UseInvoiceColumnsOptions {
   sort?: string;
   order?: "asc" | "desc";
@@ -57,15 +59,15 @@ export function useInvoiceColumns({
           />
         ),
         cell: ({ row }) => (
-          <div
-            onClick={() => onPreview?.(row.original)}
-            className="flex items-center gap-2 cursor-pointer group"
+          <Link
+            href={`/dashboard/invoice/${row.original.id}`}
+            className="flex items-center gap-2 group cursor-pointer"
           >
             <FileText className="size-4 text-primary shrink-0 group-hover:scale-110 transition-transform" />
             <span className="font-semibold font-mono text-[11px] text-primary group-hover:underline">
               {row.original.invoiceNumber}
             </span>
-          </div>
+          </Link>
         ),
       },
       {

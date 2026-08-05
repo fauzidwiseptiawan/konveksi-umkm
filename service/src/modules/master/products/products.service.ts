@@ -123,14 +123,15 @@ export class ProductsService {
 
     // Validasi semua rawMaterialId ada dan tidak di-soft-delete
     const rawMaterialIds = input.materials.map((m) => m.rawMaterialId);
+    const uniqueRawMaterialIds = Array.from(new Set(rawMaterialIds));
     const existingMaterials = await this.prisma.rawMaterial.findMany({
-      where: { id: { in: rawMaterialIds }, deletedAt: null },
+      where: { id: { in: uniqueRawMaterialIds }, deletedAt: null },
       select: { id: true },
     });
 
-    if (existingMaterials.length !== rawMaterialIds.length) {
+    if (existingMaterials.length !== uniqueRawMaterialIds.length) {
       const foundIds = existingMaterials.map((m) => m.id);
-      const notFound = rawMaterialIds.filter((id) => !foundIds.includes(id));
+      const notFound = uniqueRawMaterialIds.filter((id) => !foundIds.includes(id));
       throw new BadRequestException(
         `Barang baku dengan ID [${notFound.join(", ")}] tidak ditemukan`,
       );

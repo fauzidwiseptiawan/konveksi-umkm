@@ -31,45 +31,33 @@ export function DesignHeader({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl bg-muted/60 p-1 border border-border/40">
-            <Button
-              variant={activeTab === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => onTabChange("list")}
-              className="gap-1.5 rounded-lg text-xs"
-            >
-              <Table2 className="size-3.5" /> Daftar Desain
-            </Button>
+        <div className="inline-flex items-center rounded-xl bg-muted/60 p-1 border border-border/40 h-9 shrink-0">
+          <Button
+            variant={activeTab === "list" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => onTabChange("list")}
+            className="gap-1.5 rounded-lg text-xs h-7 px-3 font-medium transition-all"
+          >
+            <Table2 className="size-3.5" /> Daftar Desain
+          </Button>
 
-            <Button
-              variant={activeTab === "studio2d" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => onTabChange("studio2d")}
-              className="gap-1.5 rounded-lg text-xs"
-            >
-              <Layers className="size-3.5" /> Studio 2D Canvas
-            </Button>
+          <Button
+            variant={activeTab === "studio2d" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => onTabChange("studio2d")}
+            className="gap-1.5 rounded-lg text-xs h-7 px-3 font-medium transition-all"
+          >
+            <Layers className="size-3.5" /> Studio 2D Canvas
+          </Button>
 
-            <Button
-              variant={activeTab === "preview3d" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => onTabChange("preview3d")}
-              className="gap-1.5 rounded-lg text-xs"
-            >
-              <Box className="size-3.5" /> 3D WebGL Preview
-            </Button>
-          </div>
-
-          {canCreate && onCreate && (
-            <Button
-              onClick={onCreate}
-              className="gap-2 rounded-xl shadow-xs text-xs"
-            >
-              <Plus className="size-4" />
-              Buat Draft Desain
-            </Button>
-          )}
+          <Button
+            variant={activeTab === "preview3d" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => onTabChange("preview3d")}
+            className="gap-1.5 rounded-lg text-xs h-7 px-3 font-medium transition-all"
+          >
+            <Box className="size-3.5" /> 3D WebGL Preview
+          </Button>
         </div>
       </div>
 

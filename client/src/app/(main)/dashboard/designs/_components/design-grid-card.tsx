@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Clock, FileCode, Layers, Palette } from "lucide-react";
 
+import { AppImage } from "@/components/ui/app-image";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { Design } from "@/types/entities/design.types";
@@ -66,20 +67,14 @@ export function DesignGridCard({
 
       <CardContent className="space-y-4">
         {/* Mockup Image Preview Thumbnail */}
-        <div className="relative h-44 w-full overflow-hidden rounded-xl border border-border/40 bg-muted/30 flex items-center justify-center">
-          {latestRevision?.mockupUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={latestRevision.mockupUrl}
-              alt={design.title}
-              className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <div className="flex flex-col items-center gap-1.5 text-muted-foreground/60">
-              <Layers className="size-8" />
-              <span className="text-xs font-medium">Pratinjau Belum Diunggah</span>
-            </div>
-          )}
+        <div className="relative">
+          <AppImage
+            src={latestRevision?.mockupUrl || latestRevision?.filePngUrl || latestRevision?.fileUrl}
+            alt={design.title || "Mockup Desain"}
+            className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+            containerClassName="relative h-44 w-full overflow-hidden rounded-xl border border-border/40 bg-muted/30 flex items-center justify-center"
+            fallbackText="Pratinjau Belum Diunggah"
+          />
 
           {latestRevision?.vectorUrl && (
             <Badge
@@ -103,21 +98,28 @@ export function DesignGridCard({
               variant="outline"
               className="gap-1 rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px]"
             >
-              <CheckCircle2 className="size-3" /> Disetujui
+              <CheckCircle2 className="size-3" /> Disetujui (ACC)
             </Badge>
-          ) : design.status === "IN_REVIEW" ? (
+          ) : design.status === "SENT" || design.status === "IN_REVIEW" ? (
             <Badge
               variant="outline"
               className="gap-1 rounded-full border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px]"
             >
               Menunggu Review
             </Badge>
+          ) : design.status === "REVISION_REQUESTED" ? (
+            <Badge
+              variant="outline"
+              className="gap-1 rounded-full border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px]"
+            >
+              Revisi Diminta
+            </Badge>
           ) : (
             <Badge
               variant="outline"
-              className="gap-1 rounded-full border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[11px]"
+              className="gap-1 rounded-full border-neutral-500/30 bg-neutral-500/10 text-neutral-600 dark:text-neutral-400 text-[11px]"
             >
-              Revisi Ditolak
+              Draft
             </Badge>
           )}
         </div>

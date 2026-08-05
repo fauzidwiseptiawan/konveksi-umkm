@@ -19,7 +19,7 @@ export function DesignKpiCards({
 }: DesignKpiCardsProps) {
   const total = designs.length;
   const approved = designs.filter((d) => d.status === "APPROVED").length;
-  const pending = designs.filter((d) => d.status === "IN_REVIEW" || d.status === "DRAFT").length;
+  const pending = designs.filter((d) => d.status === "IN_REVIEW" || d.status === "SENT").length;
 
   const showSkeleton = isLoading || isFetching;
 

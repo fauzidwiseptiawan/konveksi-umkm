@@ -126,7 +126,7 @@ export function InvoicePreview({
         {/* Paper Container Viewport (Stretches to fill full column height) */}
         <div
           ref={previewBodyRef}
-          className="@container/preview relative min-h-[500px] flex-1 bg-stone-200/70 p-4 dark:bg-stone-900/80 overflow-auto flex items-center justify-center"
+          className="@container/preview relative min-h-125 flex-1 bg-stone-200/70 p-4 dark:bg-stone-900/80 overflow-auto flex items-center justify-center"
         >
           {paperLayout === null ? (
             <div className="absolute inset-0 grid place-items-center text-muted-foreground text-xs font-medium">

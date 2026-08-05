@@ -255,8 +255,11 @@ model Order {
   status          OrderStatus @default(PENDING)
   notes           String?     @db.Text
   totalAmount     Decimal     @default(0) @map("total_amount") @db.Decimal(15, 2)
-  sablonTechnique String?     @map("sablon_technique") @db.VarChar(100)
-  colorCount      Int?        @map("color_count")
+  sablonTechnique           String?  @map("sablon_technique") @db.VarChar(100)
+  colorCount                Int?     @map("color_count")
+  estimatedProductionTime   String?  @map("estimated_production_time") @db.VarChar(100)
+  materialStandard          String?  @map("material_standard") @db.VarChar(100)
+  dpPercentage              Int?     @map("dp_percentage")
   deadline        DateTime?
   orderedAt       DateTime    @default(now()) @map("ordered_at")
   deliveredAt     DateTime?   @map("delivered_at")

@@ -34,6 +34,9 @@ export function Invoice() {
   const [sablonTechnique, setSablonTechnique] = useState<string>("Plastisol Premium");
   const [colorCount, setColorCount] = useState<number>(3);
   const [deadline, setDeadline] = useState<string>("");
+  const [estimatedProductionTime, setEstimatedProductionTime] = useState<string>("7 - 14 Hari Kerja");
+  const [materialStandard, setMaterialStandard] = useState<string>("Cotton Combed 30s Premium");
+  const [dpPercentage, setDpPercentage] = useState<number>(50);
   const [items, setItems] = useState<DynamicOrderItemForm[]>([
     {
       id: "item-1",
@@ -119,6 +122,9 @@ export function Invoice() {
               status: selectedOrder.status,
               sablonTechnique: sablonTechnique || selectedOrder.sablonTechnique || "Plastisol Premium",
               colorCount: colorCount || selectedOrder.colorCount || 3,
+              estimatedProductionTime: estimatedProductionTime || selectedOrder.estimatedProductionTime || "7 - 14 Hari Kerja",
+              materialStandard: materialStandard || selectedOrder.materialStandard || "Cotton Combed 30s Premium",
+              dpPercentage: dpPercentage || selectedOrder.dpPercentage || 50,
               customer: selectedOrder.customer
                 ? {
                     id: selectedOrder.customer.id,
@@ -169,6 +175,9 @@ export function Invoice() {
           status: "PENDING",
           sablonTechnique: sablonTechnique,
           colorCount: colorCount,
+          estimatedProductionTime: estimatedProductionTime,
+          materialStandard: materialStandard,
+          dpPercentage: dpPercentage,
           customer: selectedCustomer
             ? {
                 id: selectedCustomer.id,
@@ -246,6 +255,9 @@ export function Invoice() {
           sablonTechnique: sablonTechnique || undefined,
           colorCount: colorCount ? Number(colorCount) : undefined,
           deadline: deadline ? new Date(deadline).toISOString() : undefined,
+          estimatedProductionTime: estimatedProductionTime || undefined,
+          materialStandard: materialStandard || undefined,
+          dpPercentage: dpPercentage ? Number(dpPercentage) : undefined,
           notes: notes || undefined,
           items: validItems.map((i) => ({
             productId: i.productId,
@@ -315,6 +327,12 @@ export function Invoice() {
           onColorCountChange={setColorCount}
           deadline={deadline}
           onDeadlineChange={setDeadline}
+          estimatedProductionTime={estimatedProductionTime}
+          onEstimatedProductionTimeChange={setEstimatedProductionTime}
+          materialStandard={materialStandard}
+          onMaterialStandardChange={setMaterialStandard}
+          dpPercentage={dpPercentage}
+          onDpPercentageChange={setDpPercentage}
           items={items}
           onAddItem={handleAddItem}
           onRemoveItem={handleRemoveItem}

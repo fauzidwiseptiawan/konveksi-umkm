@@ -9,6 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -55,9 +56,11 @@ export function InvoiceActions({
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem onClick={() => onPreview?.(invoice)}>
-          <Eye className="mr-2 size-3.5 text-primary" />
-          Lihat / Cetak Faktur
+        <DropdownMenuItem asChild>
+          <Link href={`/dashboard/invoice/${invoice.id}`} className="cursor-pointer">
+            <Eye className="mr-2 size-3.5 text-primary" />
+            Lihat / Cetak Faktur
+          </Link>
         </DropdownMenuItem>
 
         {isActionable && (

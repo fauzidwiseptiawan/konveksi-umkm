@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { id as localeID } from "date-fns/locale";
 import type { Invoice } from "@/types/entities/invoice.types";
+import { getImageUrl } from "@/lib/image-utils";
 import { INVOICE_PAPER_HEIGHT, INVOICE_PAPER_WIDTH, type InvoiceFormValues } from "./data";
 
 export type InvoiceTemplateType = "invoice" | "payment" | "business";
@@ -49,6 +50,23 @@ export function InvoicePaper({ invoice, templateType = "invoice" }: InvoicePaper
   // Konveksi order specs
   const sablonTechnique = isBackend ? (invoice.order?.sablonTechnique || "Plastisol Premium / DTF") : "Plastisol High Density";
   const colorCount = isBackend ? (invoice.order?.colorCount ? `${invoice.order.colorCount} Warna` : "Full Color") : "3 Warna";
+  const estimatedProductionTime = isBackend ? (invoice.order?.estimatedProductionTime || "7 - 14 Hari Kerja") : "7 - 14 Hari Kerja";
+  const materialStandard = isBackend ? (invoice.order?.materialStandard || "Cotton Combed 30s Premium") : "Cotton Combed 30s Premium";
+  const dpPercentage = isBackend ? (invoice.order?.dpPercentage ?? 50) : 50;
+  const remainingPercentage = Math.max(0, 100 - dpPercentage);
+
+  // Design mockup (only from backend)
+  const design = isBackend ? (invoice.order as any)?.design ?? null : null;
+  const latestRevision = design?.revisions?.[0] ?? null;
+  const rawMockupUrl = latestRevision?.filePngUrl || latestRevision?.fileUrl || latestRevision?.mockupUrl || null;
+  const designMockupUrl = getImageUrl(rawMockupUrl);
+  const designStatus = design?.status ?? null;
+  const designStatusLabel: Record<string, string> = {
+    DRAFT: "Draft",
+    IN_REVIEW: "Menunggu Persetujuan",
+    APPROVED: "Disetujui ✓",
+    REVISION_REQUESTED: "Revisi Diminta",
+  };
 
   // Customer (Bill To)
   const customerName = isBackend
@@ -352,29 +370,29 @@ export function InvoicePaper({ invoice, templateType = "invoice" }: InvoicePaper
                 <tbody className="divide-y divide-neutral-200">
                   <tr>
                     <td className="py-3 px-3">
-                      <span className="font-semibold text-neutral-900 block">Uang Muka / DP 50%</span>
+                      <span className="font-semibold text-neutral-900 block">Uang Muka / DP {dpPercentage}%</span>
                       <span className="text-[11px] text-neutral-500">Syarat sebelum masuk antrean produksi</span>
                     </td>
-                    <td className="py-3 px-3 font-mono">50%</td>
+                    <td className="py-3 px-3 font-mono">{dpPercentage}%</td>
                     <td className="py-3 px-3 text-right font-mono font-semibold text-neutral-900">
-                      {formatRupiah(totalAmount * 0.5)}
+                      {formatRupiah(totalAmount * (dpPercentage / 100))}
                     </td>
                     <td className="py-3 px-3 text-center">
                       <span className={`inline-block px-2 py-0.5 text-[10px] font-bold rounded ${
-                        totalPaid >= totalAmount * 0.5 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                        totalPaid >= totalAmount * (dpPercentage / 100) ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
                       }`}>
-                        {totalPaid >= totalAmount * 0.5 ? "LUNAS" : "BELUM BAYAR"}
+                        {totalPaid >= totalAmount * (dpPercentage / 100) ? "LUNAS" : "BELUM BAYAR"}
                       </span>
                     </td>
                   </tr>
                   <tr>
                     <td className="py-3 px-3">
-                      <span className="font-semibold text-neutral-900 block">Pelunasan Sisa 50%</span>
+                      <span className="font-semibold text-neutral-900 block">Pelunasan Sisa {remainingPercentage}%</span>
                       <span className="text-[11px] text-neutral-500">Saat pesanan selesai QC & siap kirim</span>
                     </td>
-                    <td className="py-3 px-3 font-mono">50%</td>
+                    <td className="py-3 px-3 font-mono">{remainingPercentage}%</td>
                     <td className="py-3 px-3 text-right font-mono font-semibold text-neutral-900">
-                      {formatRupiah(totalAmount * 0.5)}
+                      {formatRupiah(totalAmount * (remainingPercentage / 100))}
                     </td>
                     <td className="py-3 px-3 text-center">
                       <span className={`inline-block px-2 py-0.5 text-[10px] font-bold rounded ${
@@ -424,11 +442,11 @@ export function InvoicePaper({ invoice, templateType = "invoice" }: InvoicePaper
                 </div>
                 <div>
                   <p className="text-neutral-400">Estimasi Waktu Produksi:</p>
-                  <p className="font-semibold text-white">7 - 14 Hari Kerja</p>
+                  <p className="font-semibold text-white">{estimatedProductionTime}</p>
                 </div>
                 <div>
                   <p className="text-neutral-400">Standar Bahan Baku:</p>
-                  <p className="font-semibold text-white">Cotton Combed 30s Premium</p>
+                  <p className="font-semibold text-white">{materialStandard}</p>
                 </div>
               </div>
             </div>
@@ -464,6 +482,71 @@ export function InvoicePaper({ invoice, templateType = "invoice" }: InvoicePaper
                   ))}
                 </tbody>
               </table>
+            </div>
+
+          {/* Design Mockup Preview Section */}
+            <div>
+              <p className="font-bold text-xs uppercase tracking-wider text-neutral-900 mb-2 flex items-center gap-1.5">
+                <span>🎨</span> Pratinjau Desain Sablon / Mockup
+              </p>
+              <div className="border border-neutral-200 rounded-xl overflow-hidden">
+                {designMockupUrl ? (
+                  <div className="flex gap-0">
+                    {/* Mockup Image */}
+                    <div className="flex-1 bg-neutral-50 flex items-center justify-center p-4">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={designMockupUrl}
+                        alt="Mockup Desain"
+                        className="max-h-52 w-auto object-contain rounded"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                    </div>
+                    {/* Design Info */}
+                    <div className="w-48 shrink-0 bg-neutral-900 text-white p-4 text-xs space-y-2">
+                      <p className="font-bold text-amber-400 uppercase text-[10px] tracking-wider border-b border-neutral-700 pb-1.5">Info Desain</p>
+                      <div>
+                        <p className="text-neutral-400 text-[10px]">Status Desain:</p>
+                        <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold mt-0.5 ${
+                          designStatus === "APPROVED"
+                            ? "bg-emerald-600 text-white"
+                            : designStatus === "REVISION_REQUESTED"
+                            ? "bg-red-600 text-white"
+                            : "bg-amber-500 text-white"
+                        }`}>
+                          {designStatusLabel[designStatus] || designStatus || "-"}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-neutral-400 text-[10px]">Versi File:</p>
+                        <p className="font-semibold text-white">v{latestRevision?.versionNumber ?? 1}</p>
+                      </div>
+                      {designStatus === "APPROVED" && (
+                        <div className="mt-1 pt-1 border-t border-neutral-700">
+                          <p className="text-emerald-400 text-[10px] font-semibold">✓ Desain disetujui pelanggan. Siap produksi.</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-neutral-50 p-6 text-center text-xs text-neutral-400 space-y-1">
+                    <p className="text-2xl">🖼️</p>
+                    {design ? (
+                      <>
+                        <p className="font-semibold text-neutral-600">Desain terdaftar, menunggu upload mockup.</p>
+                        <p>Tim desain belum mengunggah file pratinjau mockup.</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="font-semibold text-neutral-600">Belum ada desain untuk pesanan ini.</p>
+                        <p>Buka menu Desain untuk membuat &amp; upload file desain.</p>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Production Terms */}

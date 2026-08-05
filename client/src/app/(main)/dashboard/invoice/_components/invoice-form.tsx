@@ -4,12 +4,15 @@ import { useMemo } from "react";
 import {
   CalendarIcon,
   CheckCircle2,
+  Clock,
   CreditCard,
   FileText,
   Hash,
+  Layers,
   Loader2,
   Package,
   Palette,
+  Percent,
   Plus,
   PlusCircle,
   ReceiptText,
@@ -21,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { ComboboxOption, ComboboxSelect } from "@/components/ui/combobox-select";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
@@ -62,6 +66,12 @@ interface InvoiceFormProps {
   onColorCountChange: (val: number) => void;
   deadline: string;
   onDeadlineChange: (val: string) => void;
+  estimatedProductionTime?: string;
+  onEstimatedProductionTimeChange?: (val: string) => void;
+  materialStandard?: string;
+  onMaterialStandardChange?: (val: string) => void;
+  dpPercentage?: number;
+  onDpPercentageChange?: (val: number) => void;
   items: DynamicOrderItemForm[];
   onAddItem: () => void;
   onRemoveItem: (id: string) => void;
@@ -92,6 +102,20 @@ const SABLON_OPTIONS = [
   "Sublimasi Fullprint",
   "Polyflex Vinyl",
 ];
+const MATERIAL_OPTIONS = [
+  "Cotton Combed 30s Premium",
+  "Cotton Combed 24s Reaktif",
+  "Pique Cotton / Polo",
+  "Taslan / Micro Waterproof",
+  "Drill High Quality",
+  "Fleece / Baby Terry",
+];
+const ESTIMATED_TIME_OPTIONS = [
+  "3 - 5 Hari Kerja (Express)",
+  "7 - 14 Hari Kerja",
+  "14 - 21 Hari Kerja",
+  "21 - 30 Hari Kerja",
+];
 
 export function InvoiceForm({
   mode,
@@ -109,6 +133,12 @@ export function InvoiceForm({
   onColorCountChange,
   deadline,
   onDeadlineChange,
+  estimatedProductionTime = "7 - 14 Hari Kerja",
+  onEstimatedProductionTimeChange,
+  materialStandard = "Cotton Combed 30s Premium",
+  onMaterialStandardChange,
+  dpPercentage = 50,
+  onDpPercentageChange,
   items,
   onAddItem,
   onRemoveItem,
@@ -350,18 +380,18 @@ export function InvoiceForm({
 
           {/* Spesifikasi Teknis Produksi (Tampil saat mode create ATAU saat tab Produksi dipilih) */}
           {(mode === "create" || templateType === "business") && (
-            <div className="rounded-xl border bg-muted/20 p-4 text-xs space-y-3 border-border/80 shadow-2xs">
+            <div className="rounded-xl border bg-muted/20 p-4 text-xs space-y-3.5 border-border/80 shadow-2xs">
               <h3 className="font-bold text-xs uppercase tracking-wider text-foreground flex items-center gap-1.5 border-b pb-2">
                 <Shirt className="size-3.5 text-primary" />
                 Spesifikasi Teknis Produksi Konveksi
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field>
-                  <FieldLabel htmlFor="sablon-tech" className="font-semibold text-[11px] flex items-center gap-1">
-                    <Palette className="size-3 text-muted-foreground" /> Teknik Sablon / Cetak
+                  <FieldLabel htmlFor="sablon-tech" className="font-semibold text-[11px] flex items-center gap-1 truncate" title="Teknik Sablon / Cetak">
+                    <Palette className="size-3 text-muted-foreground shrink-0" /> Teknik Sablon / Cetak
                   </FieldLabel>
                   <Select value={sablonTechnique} onValueChange={onSablonTechniqueChange}>
-                    <SelectTrigger id="sablon-tech" className="text-xs h-9 w-full">
+                    <SelectTrigger id="sablon-tech" className="text-xs h-9 w-full rounded-lg">
                       <SelectValue placeholder="Pilih teknik" />
                     </SelectTrigger>
                     <SelectContent>
@@ -375,22 +405,41 @@ export function InvoiceForm({
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="color-count" className="font-semibold text-[11px]">
+                  <FieldLabel htmlFor="color-count" className="font-semibold text-[11px] truncate" title="Jumlah Warna Cetak">
                     Jumlah Warna Cetak
                   </FieldLabel>
-                  <Input
+                  <NumberInput
                     id="color-count"
-                    type="number"
                     min={1}
                     max={12}
                     value={colorCount}
-                    onChange={(e) => onColorCountChange(Number(e.target.value) || 1)}
-                    className="text-xs h-9 w-full font-mono"
+                    onValueChange={(val) => onColorCountChange(val || 1)}
                   />
                 </Field>
 
-                <Field className="sm:col-span-2 lg:col-span-1">
-                  <FieldLabel htmlFor="order-deadline" className="font-semibold text-[11px]">
+                <Field>
+                  <FieldLabel htmlFor="estimated-prod-time" className="font-semibold text-[11px] flex items-center gap-1 truncate" title="Estimasi Waktu Produksi">
+                    <Clock className="size-3 text-muted-foreground shrink-0" /> Estimasi Waktu Produksi
+                  </FieldLabel>
+                  <Select
+                    value={estimatedProductionTime}
+                    onValueChange={(val) => onEstimatedProductionTimeChange?.(val)}
+                  >
+                    <SelectTrigger id="estimated-prod-time" className="text-xs h-9 w-full rounded-lg">
+                      <SelectValue placeholder="Pilih estimasi waktu" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ESTIMATED_TIME_OPTIONS.map((opt) => (
+                        <SelectItem key={opt} value={opt} className="text-xs">
+                          {opt}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor="order-deadline" className="font-semibold text-[11px] truncate" title="Target Deadline Produksi">
                     Target Deadline Produksi
                   </FieldLabel>
                   <Input
@@ -398,9 +447,73 @@ export function InvoiceForm({
                     type="date"
                     value={deadline}
                     onChange={(e) => onDeadlineChange(e.target.value)}
-                    className="text-xs h-9 w-full"
+                    className="text-xs h-9 w-full rounded-lg"
                   />
                 </Field>
+
+                <Field className="sm:col-span-2">
+                  <FieldLabel htmlFor="material-standard" className="font-semibold text-[11px] flex items-center gap-1 truncate" title="Standar Bahan Baku">
+                    <Layers className="size-3 text-muted-foreground shrink-0" /> Standar Bahan Baku
+                  </FieldLabel>
+                  <Select
+                    value={materialStandard}
+                    onValueChange={(val) => onMaterialStandardChange?.(val)}
+                  >
+                    <SelectTrigger id="material-standard" className="text-xs h-9 w-full rounded-lg">
+                      <SelectValue placeholder="Pilih standar bahan baku" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {MATERIAL_OPTIONS.map((opt) => (
+                        <SelectItem key={opt} value={opt} className="text-xs">
+                          {opt}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </div>
+            </div>
+          )}
+
+          {/* Form khusus Tab Pembayaran: Skema Uang Muka / DP */}
+          {templateType === "payment" && (
+            <div className="rounded-xl border bg-emerald-50/50 dark:bg-emerald-950/20 p-4 text-xs space-y-3 border-emerald-200 dark:border-emerald-800 shadow-2xs">
+              <h3 className="font-bold text-xs uppercase tracking-wider text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5 border-b border-emerald-200 dark:border-emerald-800 pb-2">
+                <CreditCard className="size-3.5 text-emerald-600" />
+                Konfigurasi Skema Pembayaran & Uang Muka (DP)
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Field>
+                  <FieldLabel htmlFor="dp-percentage" className="font-semibold text-[11px] flex items-center gap-1">
+                    <Percent className="size-3 text-emerald-600 shrink-0" /> Persentase Uang Muka / DP (%)
+                  </FieldLabel>
+                  <Select
+                    value={String(dpPercentage)}
+                    onValueChange={(val) => onDpPercentageChange?.(Number(val))}
+                  >
+                    <SelectTrigger id="dp-percentage" className="text-xs h-9 w-full bg-background rounded-lg">
+                      <SelectValue placeholder="Pilih % DP" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="20" className="text-xs font-mono">DP 20% (Booking Fee)</SelectItem>
+                      <SelectItem value="30" className="text-xs font-mono">DP 30% (Standard)</SelectItem>
+                      <SelectItem value="50" className="text-xs font-mono">DP 50% (Rekomendasi / 50:50)</SelectItem>
+                      <SelectItem value="70" className="text-xs font-mono">DP 70% (Bahan Khusus)</SelectItem>
+                      <SelectItem value="100" className="text-xs font-mono">100% (Pelunasan Di Awal)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
+
+                <div className="flex flex-col justify-center rounded-lg bg-background/80 p-2.5 border border-emerald-200/60 dark:border-emerald-800/60 text-[11px] space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Persentase DP:</span>
+                    <span className="font-mono font-bold text-emerald-700">{dpPercentage}%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Persentase Sisa:</span>
+                    <span className="font-mono font-bold text-foreground">{Math.max(0, 100 - dpPercentage)}%</span>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -453,7 +566,7 @@ export function InvoiceForm({
                           <button
                             type="button"
                             onClick={() => onRemoveItem(item.id)}
-                            className="text-destructive hover:text-destructive/80 transition-colors p-1"
+                            className="text-destructive hover:text-destructive/80 transition-colors p-1 rounded-md"
                             title="Hapus baris item"
                           >
                             <Trash2 className="size-3.5" />
@@ -462,9 +575,9 @@ export function InvoiceForm({
                       </div>
 
                       {/* Row 1: Product Combobox & Size Selector */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <div className="sm:col-span-2">
-                          <label className="text-[10px] font-medium text-muted-foreground block mb-1">
+                      <div className="flex flex-col sm:flex-row gap-2.5 items-start sm:items-center">
+                        <div className="flex-1 w-full min-w-0">
+                          <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
                             Pilih Produk (Combobox Search) *
                           </label>
                           <ComboboxSelect
@@ -478,15 +591,15 @@ export function InvoiceForm({
                           />
                         </div>
 
-                        <div className="sm:col-span-1">
-                          <label className="text-[10px] font-medium text-muted-foreground block mb-1">
+                        <div className="w-full sm:w-36 shrink-0">
+                          <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
                             Ukuran (Size)
                           </label>
                           <Select
                             value={item.size}
                             onValueChange={(sz) => onUpdateItem(item.id, "size", sz)}
                           >
-                            <SelectTrigger className="text-xs h-9 w-full">
+                            <SelectTrigger className="text-xs h-9 w-full rounded-lg">
                               <SelectValue placeholder="Ukuran" />
                             </SelectTrigger>
                             <SelectContent>
@@ -501,38 +614,35 @@ export function InvoiceForm({
                       </div>
 
                       {/* Row 2: Qty, Unit Price, Subtotal */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <div>
-                          <label className="text-[10px] font-medium text-muted-foreground block mb-1">
+                      <div className="grid grid-cols-3 gap-2.5">
+                        <div className="col-span-1">
+                          <label className="text-[11px] font-semibold text-muted-foreground block mb-1 truncate" title="Jumlah (Qty)">
                             Jumlah (Qty)
                           </label>
-                          <Input
-                            type="number"
+                          <NumberInput
                             min={1}
                             value={item.quantity}
-                            onChange={(e) => onUpdateItem(item.id, "quantity", Number(e.target.value) || 1)}
-                            className="text-xs h-9 w-full font-semibold"
+                            onValueChange={(val) => onUpdateItem(item.id, "quantity", val || 1)}
                           />
                         </div>
 
-                        <div>
-                          <label className="text-[10px] font-medium text-muted-foreground block mb-1">
-                            Harga Satuan (Rp)
+                        <div className="col-span-1">
+                          <label className="text-[11px] font-semibold text-muted-foreground block mb-1 truncate" title="Harga Satuan">
+                            Harga Satuan
                           </label>
-                          <Input
-                            type="number"
+                          <NumberInput
                             min={0}
+                            formatThousands
                             value={item.unitPrice}
-                            onChange={(e) => onUpdateItem(item.id, "unitPrice", Number(e.target.value) || 0)}
-                            className="text-xs h-9 w-full font-mono"
+                            onValueChange={(val) => onUpdateItem(item.id, "unitPrice", val || 0)}
                           />
                         </div>
 
-                        <div>
-                          <label className="text-[10px] font-medium text-muted-foreground block mb-1">
+                        <div className="col-span-1">
+                          <label className="text-[11px] font-semibold text-muted-foreground block mb-1 truncate" title="Subtotal">
                             Subtotal
                           </label>
-                          <div className="h-9 flex items-center px-2.5 font-mono font-bold text-foreground bg-muted/60 rounded-md border text-xs w-full overflow-hidden">
+                          <div className="h-9 flex items-center px-2.5 font-mono font-bold text-foreground bg-muted/60 rounded-lg border text-xs w-full overflow-hidden truncate">
                             {formatRupiah(item.subtotal)}
                           </div>
                         </div>

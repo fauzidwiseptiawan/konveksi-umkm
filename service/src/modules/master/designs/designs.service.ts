@@ -144,16 +144,29 @@ export class DesignsService {
     }
 
     const nextVersion = design.activeVersion + 1;
-    const fileUrl = await StorageUtil.saveFile(
-      file,
-      "designs",
-      `design-${id}-v${nextVersion}`,
-    );
+    const isImage = file.mimetype.startsWith("image/");
+    let fileUrl: string;
+
+    if (isImage) {
+      fileUrl = await StorageUtil.saveAndCompressImage(file, "designs/preview", {
+        maxWidth: 1600,
+        maxHeight: 1600,
+        quality: 82,
+        fileNamePrefix: `dsgn-v${nextVersion}`,
+      });
+    } else {
+      fileUrl = await StorageUtil.saveFile(
+        file,
+        "designs/raw",
+        `dsgn-v${nextVersion}`,
+      );
+    }
 
     await this.repository.createRevision({
       design: { connect: { id } },
       fileUrl,
       fileOriginalUrl: fileUrl,
+      filePngUrl: isImage ? fileUrl : null,
       mimeType: file.mimetype,
       versionNumber: nextVersion,
       notes,
@@ -161,7 +174,7 @@ export class DesignsService {
 
     const updated = await this.repository.update(
       id,
-      { activeVersion: nextVersion, status: "DRAFT" },
+      { activeVersion: nextVersion, status: "SENT" },
       DEFAULT_DESIGN_INCLUDE,
     );
 
@@ -198,7 +211,7 @@ export class DesignsService {
       notes,
     });
 
-    await this.repository.update(id, { activeVersion: nextVersion, status: "DRAFT" });
+    await this.repository.update(id, { activeVersion: nextVersion, status: "SENT" });
 
     // Enqueue job async ke processor
     this.vectorProcessor.processVectorJob({
@@ -345,7 +358,11 @@ export class DesignsService {
 
   private mapDesignUrls(design: any) {
     if (!design) return design;
-    const appUrl = this.configService.get<string>("app.appUrl", "");
+    const appUrl =
+      this.configService.get<string>("app.appUrl") ||
+      this.configService.get<string>("APP_URL") ||
+      `http://localhost:${this.configService.get<number>("PORT") || 5000}`;
+
     return {
       ...design,
       publicLink: `${appUrl}/api/v1/designs/public/${design.publicToken}`,

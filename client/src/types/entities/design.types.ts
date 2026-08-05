@@ -1,5 +1,6 @@
 export type DesignStatus =
   | "DRAFT"
+  | "SENT"
   | "IN_REVIEW"
   | "APPROVED"
   | "REVISION_REQUESTED";
@@ -24,8 +25,13 @@ export interface DesignPlacement {
 export interface DesignRevision {
   id: string;
   designId: string;
-  revisionNumber: number;
-  mockupUrl: string;
+  revisionNumber?: number;
+  versionNumber?: number;
+  mockupUrl?: string;
+  fileUrl?: string;
+  filePngUrl?: string | null;
+  fileSvgUrl?: string | null;
+  fileOriginalUrl?: string | null;
   vectorUrl?: string | null;
   notes?: string | null;
   createdAt: string;
@@ -35,6 +41,10 @@ export interface DesignRevision {
 export interface DesignOrder {
   id: string;
   orderNumber: string;
+  sablonTechnique?: string | null;
+  colorCount?: number | null;
+  estimatedProductionTime?: string | null;
+  materialStandard?: string | null;
   customer?: {
     id: string;
     name: string;
@@ -47,6 +57,7 @@ export interface Design {
   orderId: string;
   title: string;
   status: DesignStatus;
+  activeVersion?: number;
   notes?: string | null;
   publicToken?: string | null;
   createdAt: string;
@@ -58,7 +69,7 @@ export interface Design {
 
 export interface CreateDesignInput {
   orderId: string;
-  title: string;
+  title?: string;
   notes?: string;
 }
 

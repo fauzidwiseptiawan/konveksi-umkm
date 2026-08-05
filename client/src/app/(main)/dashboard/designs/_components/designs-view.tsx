@@ -3,6 +3,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   DataTable,
   DataTableFacetedFilter,
@@ -21,6 +23,7 @@ import type { Design } from "@/types/entities/design.types";
 import { Design2DCanvas } from "./design-2d-canvas";
 import { Design3DPreview } from "./design-3d-preview";
 import { useDesignColumns } from "./design-columns";
+import { DesignCreateDialog } from "./design-create-dialog";
 import { DesignGridCard } from "./design-grid-card";
 import { DesignHeader } from "./design-header";
 import { DesignKpiCards } from "./design-kpi-cards";
@@ -30,6 +33,7 @@ export function DesignsView() {
   const [activeTab, setActiveTab] = useState<"list" | "studio2d" | "preview3d">("list");
   const [viewMode, setViewMode] = useState<"table" | "grid">("grid");
 
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [uploadType, setUploadType] = useState<"mockup" | "vector">("mockup");
   const [selectedDesign, setSelectedDesign] = useState<Design | null>(null);
@@ -195,7 +199,6 @@ export function DesignsView() {
       <DesignHeader
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        canCreate={canCreate}
       />
 
       {activeTab === "list" && (
@@ -233,12 +236,24 @@ export function DesignsView() {
                 value={filters.status}
                 options={[
                   { label: "Semua Status", value: "ALL" },
-                  { label: "Disetujui (ACC)", value: "APPROVED" },
+                  { label: "Draft Desain", value: "DRAFT" },
                   { label: "Menunggu Review", value: "IN_REVIEW" },
-                  { label: "Revisi Ditolak", value: "REVISION_REQUESTED" },
+                  { label: "Disetujui (ACC)", value: "APPROVED" },
+                  { label: "Revisi Diminta", value: "REVISION_REQUESTED" },
                 ]}
                 onChange={(val) => setFilter("status", val)}
               />
+            }
+            actionSlots={
+              canCreate && (
+                <Button
+                  onClick={() => setCreateDialogOpen(true)}
+                  className="h-8 px-3 rounded-lg text-xs font-semibold gap-1.5 shadow-xs bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer shrink-0"
+                >
+                  <Plus className="size-3.5 stroke-[2.5]" />
+                  Buat Draft Desain
+                </Button>
+              )
             }
             viewMode={viewMode}
             onViewModeChange={setViewMode}
@@ -272,6 +287,12 @@ export function DesignsView() {
           garmentColor={activeGarmentColor}
         />
       )}
+
+      {/* Modal Buat Draft Desain Baru */}
+      <DesignCreateDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+      />
 
       {/* Modal Upload Revisi */}
       <DesignUploadDialog

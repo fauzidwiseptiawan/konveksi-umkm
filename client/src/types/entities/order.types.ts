@@ -54,6 +54,9 @@ export interface Order {
   totalAmount: number;
   sablonTechnique?: string | null;
   colorCount?: number | null;
+  estimatedProductionTime?: string | null;
+  materialStandard?: string | null;
+  dpPercentage?: number | null;
   deadline?: string | null;
   orderedAt: string;
   deliveredAt?: string | null;
@@ -62,6 +65,18 @@ export interface Order {
   customer?: OrderCustomer;
   items?: OrderItem[];
   productionLogs?: OrderProductionLog[];
+  design?: {
+    id: string;
+    status: string;
+    activeVersion: number;
+    revisions?: Array<{
+      id: string;
+      versionNumber: number;
+      fileUrl: string;
+      filePngUrl?: string | null;
+      mimeType?: string | null;
+    }>;
+  } | null;
   _count?: {
     items?: number;
   };
@@ -81,6 +96,9 @@ export interface CreateOrderInput {
   sablonTechnique?: string;
   colorCount?: number;
   deadline?: string;
+  estimatedProductionTime?: string;
+  materialStandard?: string;
+  dpPercentage?: number;
   items: CreateOrderItemInput[];
 }
 

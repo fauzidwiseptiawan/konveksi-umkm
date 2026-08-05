@@ -1,8 +1,20 @@
 import { join } from "path";
 import * as fs from "fs";
+import { randomBytes } from "crypto";
 import sharp from "sharp";
 
 export class StorageUtil {
+  /**
+   * Helper untuk membuat nama berkas ringkas, unik, dan mudah dibaca:
+   * Format: ${cleanPrefix}-${shortHex}.${ext}
+   * Contoh: dsgn-v1-8f2a9c.webp
+   */
+  static generateShortFileName(prefix?: string, ext: string = "webp"): string {
+    const cleanPrefix = prefix ? this.slugify(prefix).slice(0, 18) : "img";
+    const shortHex = randomBytes(3).toString("hex");
+    return `${cleanPrefix}-${shortHex}.${ext}`;
+  }
+
   /**
    * Mengubah string nama menjadi slug yang aman untuk nama file (kebab-case)
    */
@@ -90,7 +102,7 @@ export class StorageUtil {
 
   /**
    * Mengompresi buffer gambar, mengubah format ke WebP, melakukan resize,
-   * dan menyimpannya secara aman di direktori target dengan penamaan berdasarkan entitas & tanggal.
+   * dan menyimpannya secara aman di direktori target dengan penamaan ringkas & unik.
    */
   static async saveAndCompressImage(
     file: Express.Multer.File,
@@ -103,9 +115,9 @@ export class StorageUtil {
     } = {},
   ): Promise<string> {
     const {
-      maxWidth = 800,
-      maxHeight = 800,
-      quality = 80,
+      maxWidth = 1600,
+      maxHeight = 1600,
+      quality = 82,
       fileNamePrefix,
     } = options;
     const normalizedSubFolder = this.normalizeSubFolder(targetSubFolder);
@@ -115,16 +127,7 @@ export class StorageUtil {
       fs.mkdirSync(targetDir, { recursive: true });
     }
 
-    // Format tanggal YYYYMMDD (contoh: 20260727)
-    const now = new Date();
-    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "");
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-
-    const nameSlug = fileNamePrefix
-      ? this.slugify(fileNamePrefix)
-      : file.fieldname;
-
-    const fileName = `${nameSlug}-${dateStr}-${randomSuffix}.webp`;
+    const fileName = this.generateShortFileName(fileNamePrefix || file.fieldname, "webp");
     const absolutePath = join(targetDir, fileName);
 
     await sharp(file.buffer)
@@ -230,16 +233,8 @@ export class StorageUtil {
       fs.mkdirSync(targetDir, { recursive: true });
     }
 
-    const now = new Date();
-    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "");
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const ext = file.originalname.split(".").pop();
-
-    const nameSlug = fileNamePrefix
-      ? this.slugify(fileNamePrefix)
-      : file.fieldname;
-
-    const fileName = `${nameSlug}-${dateStr}-${randomSuffix}${ext ? `.${ext}` : ""}`;
+    const ext = file.originalname.split(".").pop() || "bin";
+    const fileName = this.generateShortFileName(fileNamePrefix || file.fieldname, ext);
     const absolutePath = join(targetDir, fileName);
 
     await fs.promises.writeFile(absolutePath, file.buffer);

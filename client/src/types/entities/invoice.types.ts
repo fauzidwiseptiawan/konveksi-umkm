@@ -29,6 +29,9 @@ export interface InvoiceOrder {
   status: string;
   sablonTechnique?: string | null;
   colorCount?: number | null;
+  estimatedProductionTime?: string | null;
+  materialStandard?: string | null;
+  dpPercentage?: number | null;
   customer?: {
     id: string;
     name: string;
@@ -51,6 +54,17 @@ export interface InvoiceOrder {
       unit: string;
     };
   }>;
+  design?: {
+    id: string;
+    status: string;
+    activeVersion: number;
+    revisions?: Array<{
+      id: string;
+      versionNumber: number;
+      fileUrl: string;
+      filePngUrl?: string | null;
+    }>;
+  } | null;
 }
 
 // ============================================================

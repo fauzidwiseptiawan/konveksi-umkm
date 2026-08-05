@@ -78,7 +78,7 @@ export function ComboboxSelect({
         >
           <span
             className="truncate text-left min-w-0 flex-1 mr-2"
-            title={selectedDisplayText}
+            title={selectedOption ? selectedDisplayText : undefined}
           >
             {selectedOption ? (
               <span className="inline-flex items-center gap-1.5 min-w-0 max-w-full truncate">

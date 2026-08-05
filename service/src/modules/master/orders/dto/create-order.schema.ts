@@ -19,6 +19,9 @@ export const CreateOrderSchema = z
     deadline: z.coerce.date().optional(),
     sablonTechnique: z.string().max(100).optional(),
     colorCount: z.number().int().positive().optional(),
+    estimatedProductionTime: z.string().max(100).optional(),
+    materialStandard: z.string().max(100).optional(),
+    dpPercentage: z.number().int().min(0).max(100).optional(),
     items: z
       .array(OrderItemSchema)
       .min(1, "Order harus memiliki minimal 1 item"),

@@ -22,7 +22,9 @@ export function useDesigns(params?: ListQueryParams) {
       const res = await designsService.getAll(params);
       return res.data;
     },
-    staleTime: 60 * 1000,
+    staleTime: 3 * 1000, // 3 detik
+    refetchInterval: 5000, // Real-time background polling setiap 5 detik
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -34,6 +36,8 @@ export function useDesign(id: string) {
       return res.data;
     },
     enabled: Boolean(id),
+    refetchInterval: 5000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -43,6 +47,49 @@ export function useCreateDesign() {
     mutationFn: (data: CreateDesignInput) => designsService.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: designKeys.all });
+    },
+  });
+}
+
+export function useDesignPublic(token: string) {
+  return useQuery({
+    queryKey: [...designKeys.all, "public", token],
+    queryFn: async () => {
+      const res = await designsService.getByPublicToken(token);
+      return res.data;
+    },
+    enabled: Boolean(token),
+  });
+}
+
+export function useApproveDesignPublic() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ token, notes }: { token: string; notes?: string }) =>
+      designsService.approvePublic(token, notes),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: [...designKeys.all, "public", variables.token],
+      });
+      queryClient.invalidateQueries({ queryKey: designKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["invoices"] });
+    },
+  });
+}
+
+export function useRequestRevisionDesignPublic() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ token, notes }: { token: string; notes?: string }) =>
+      designsService.requestRevisionPublic(token, notes),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: [...designKeys.all, "public", variables.token],
+      });
+      queryClient.invalidateQueries({ queryKey: designKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["invoices"] });
     },
   });
 }

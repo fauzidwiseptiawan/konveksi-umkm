@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { AppQrCode } from "@/components/ui/app-qr-code";
 import {
   Dialog,
   DialogContent,
@@ -301,10 +302,20 @@ export function PaymentDialog({
               />
             </div>
 
-            {/* Bukti Bayar / Image Upload */}
+            {/* Dynamic QR Code Generator for QRIS Payment */}
+            {form.watch("paymentMethod") === "QRIS" && (
+              <AppQrCode
+                value={`${typeof window !== "undefined" ? window.location.origin : ""}/dashboard/invoice/${invoice?.id}?pay=${form.watch("amount")}`}
+                title="QRIS Standar Pembayaran"
+                subtitle={`Pindai untuk melakukan pembayaran sebesar ${new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(form.watch("amount") || 0)}`}
+                size={130}
+              />
+            )}
+
+            {/* Bukti Bayar / Image Upload (Opsional) */}
             <Field>
               <FieldLabel className="font-semibold text-xs">
-                Bukti Pembayaran (Gambar)
+                Bukti Pembayaran (Opsional)
               </FieldLabel>
               <div className="flex flex-col gap-2">
                 {proofFile ? (
@@ -329,7 +340,7 @@ export function PaymentDialog({
                   >
                     <Upload className="size-5 text-muted-foreground mb-1.5" />
                     <span className="text-xs font-semibold text-foreground">
-                      Klik untuk upload bukti
+                      Klik jika ingin upload bukti (opsional)
                     </span>
                     <span className="text-[10px] text-muted-foreground">
                       PNG, JPG, JPEG (maks. 5MB)

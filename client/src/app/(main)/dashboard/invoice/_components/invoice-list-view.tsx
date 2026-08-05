@@ -13,10 +13,8 @@ import { InvoiceListHeader } from "./invoice-list-header";
 import { InvoiceKpiCards } from "./invoice-kpi-cards";
 import { MarkPaidDialog } from "./mark-paid-dialog";
 import { PaymentDialog } from "./payment-dialog";
-import { InvoicePreviewDialog } from "./invoice-preview-dialog";
 
 export function InvoiceListView() {
-  const [previewOpen, setPreviewOpen] = useState(false);
   const [markPaidOpen, setMarkPaidOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
@@ -64,11 +62,6 @@ export function InvoiceListView() {
 
   const cancelMutation = useCancelInvoice();
 
-  const handlePreview = useCallback((invoice: Invoice) => {
-    setSelectedInvoice(invoice);
-    setPreviewOpen(true);
-  }, []);
-
   const handleMarkPaid = useCallback((invoice: Invoice) => {
     setSelectedInvoice(invoice);
     setMarkPaidOpen(true);
@@ -107,7 +100,6 @@ export function InvoiceListView() {
     onSortOrder: setSortOrder,
     canMarkPaid,
     canCancel,
-    onPreview: handlePreview,
     onMarkPaid: handleMarkPaid,
     onRecordPayment: handleRecordPayment,
     onCancel: handleCancelInvoice,
@@ -160,12 +152,6 @@ export function InvoiceListView() {
       />
 
       {/* Modal Dialogs */}
-      <InvoicePreviewDialog
-        open={previewOpen}
-        onOpenChange={setPreviewOpen}
-        invoice={selectedInvoice}
-      />
-
       <MarkPaidDialog
         open={markPaidOpen}
         onOpenChange={setMarkPaidOpen}

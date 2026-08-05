@@ -73,6 +73,24 @@ export const designsService = {
     });
   },
 
+  getByPublicToken: async (token: string) => {
+    return apiClient<Design>(`/designs/public/${token}`);
+  },
+
+  approvePublic: async (token: string, notes?: string) => {
+    return apiClient<Design>(`/designs/public/${token}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ notes }),
+    });
+  },
+
+  requestRevisionPublic: async (token: string, notes?: string) => {
+    return apiClient<Design>(`/designs/public/${token}/revision`, {
+      method: "POST",
+      body: JSON.stringify({ notes }),
+    });
+  },
+
   delete: async (id: string) => {
     return apiClient<{ message: string }>(`/designs/${id}`, {
       method: "DELETE",

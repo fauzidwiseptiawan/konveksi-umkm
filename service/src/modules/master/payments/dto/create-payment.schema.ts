@@ -4,7 +4,7 @@ import { createZodDto } from "nestjs-zod";
 export const CreatePaymentSchema = z
   .object({
     invoiceId: z.string().uuid(),
-    amount: z.number().positive(),
+    amount: z.coerce.number().positive(),
     paymentMethod: z.enum(["CASH", "TRANSFER", "QRIS"]),
     type: z.enum(["DP", "PARTIAL", "FULL"]),
     paidAt: z.coerce.date().optional(),

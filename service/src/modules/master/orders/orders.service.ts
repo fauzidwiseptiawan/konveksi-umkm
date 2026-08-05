@@ -149,13 +149,14 @@ export class OrdersService {
 
     // Ambil harga produk dan hitung subtotal
     const productIds = data.items.map((i) => i.productId);
+    const uniqueProductIds = Array.from(new Set(productIds));
     const products = await this.prisma.product.findMany({
-      where: { id: { in: productIds }, deletedAt: null },
+      where: { id: { in: uniqueProductIds }, deletedAt: null },
     });
 
-    if (products.length !== productIds.length) {
+    if (products.length !== uniqueProductIds.length) {
       const foundIds = products.map((p) => p.id);
-      const notFound = productIds.filter((id) => !foundIds.includes(id));
+      const notFound = uniqueProductIds.filter((id) => !foundIds.includes(id));
       throw new BadRequestException(
         `Produk dengan ID [${notFound.join(", ")}] tidak ditemukan`,
       );
@@ -192,6 +193,9 @@ export class OrdersService {
       deadline: data.deadline,
       sablonTechnique: data.sablonTechnique,
       colorCount: data.colorCount,
+      estimatedProductionTime: data.estimatedProductionTime,
+      materialStandard: data.materialStandard,
+      dpPercentage: data.dpPercentage,
       totalAmount,
       items: { create: itemsData },
     });
