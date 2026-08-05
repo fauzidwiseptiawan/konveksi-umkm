@@ -97,6 +97,12 @@ export const PERMISSIONS = {
     VIEW_OPERATIONAL: "report.view-operational",
     VIEW_SALES: "report.view-sales",
   },
+
+  // System Settings Management
+  SETTING: {
+    VIEW: "setting.view",
+    UPDATE: "setting.update",
+  },
 } as const;
 
 export function getAllPermissions(): string[] {

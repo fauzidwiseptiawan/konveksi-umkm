@@ -25,13 +25,13 @@ import { Button } from "@/components/ui/button";
 import { AppImage } from "@/components/ui/app-image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useApproveDesignPublic,
@@ -373,92 +373,102 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
       </footer>
 
       {/* MODAL APPROVAL CONFIRMATION */}
-      <Dialog open={approveDialogOpen} onOpenChange={setApproveDialogOpen}>
-        <DialogContent className="sm:max-w-md rounded-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 className="size-5" />
-              Setujui Desain untuk Produksi
-            </DialogTitle>
-            <DialogDescription className="text-xs">
-              Dengan menyetujui desain ini, Anda mengonfirmasi bahwa posisi sablon, warna, dan tata letak sudah sesuai untuk dicetak.
-            </DialogDescription>
-          </DialogHeader>
+      <Sheet open={approveDialogOpen} onOpenChange={setApproveDialogOpen}>
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0"
+        >
+          <div className="flex flex-col h-full w-full">
+            <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
+              <SheetTitle className="flex items-center gap-2 text-base font-semibold text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="size-5" />
+                Setujui Desain untuk Produksi
+              </SheetTitle>
+              <SheetDescription className="text-xs">
+                Dengan menyetujui desain ini, Anda mengonfirmasi bahwa posisi sablon, warna, dan tata letak sudah sesuai untuk dicetak.
+              </SheetDescription>
+            </SheetHeader>
 
-          <div className="space-y-3 py-2 text-xs">
-            <Textarea
-              placeholder="Catatan persetujuan tambahan (opsional)..."
-              value={approvalNotes}
-              onChange={(e) => setApprovalNotes(e.target.value)}
-              className="rounded-xl text-xs min-h-[80px]"
-            />
+            <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+              <Textarea
+                placeholder="Catatan persetujuan tambahan (opsional)..."
+                value={approvalNotes}
+                onChange={(e) => setApprovalNotes(e.target.value)}
+                className="rounded-xl text-xs min-h-[80px]"
+              />
+            </div>
+
+            <SheetFooter className="p-6 pt-4 border-t border-border bg-background shrink-0 flex-col-reverse sm:flex-row gap-2 justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setApproveDialogOpen(false)}
+                className="h-9 rounded-xl text-xs font-semibold px-4"
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                disabled={approveMutation.isPending}
+                onClick={handleApproveSubmit}
+                className="h-9 rounded-xl text-xs font-semibold px-4 gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+              >
+                {approveMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
+                Ya, Saya Setuju (ACC)
+              </Button>
+            </SheetFooter>
           </div>
-
-          <DialogFooter className="gap-2 sm:gap-2 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setApproveDialogOpen(false)}
-              className="h-9 rounded-xl text-xs font-semibold px-4"
-            >
-              Batal
-            </Button>
-            <Button
-              type="button"
-              disabled={approveMutation.isPending}
-              onClick={handleApproveSubmit}
-              className="h-9 rounded-xl text-xs font-semibold px-4 gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
-            >
-              {approveMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-              Ya, Saya Setuju (ACC)
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       {/* MODAL REVISION REQUEST */}
-      <Dialog open={revisionDialogOpen} onOpenChange={setRevisionDialogOpen}>
-        <DialogContent className="sm:max-w-md rounded-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-rose-600 dark:text-rose-400">
-              <MessageSquare className="size-5" />
-              Tuliskan Catatan Revisi Desain
-            </DialogTitle>
-            <DialogDescription className="text-xs">
-              Jelaskan bagian desain yang perlu diubah oleh tim desainer kami secara detail.
-            </DialogDescription>
-          </DialogHeader>
+      <Sheet open={revisionDialogOpen} onOpenChange={setRevisionDialogOpen}>
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0"
+        >
+          <div className="flex flex-col h-full w-full">
+            <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
+              <SheetTitle className="flex items-center gap-2 text-base font-semibold text-rose-600 dark:text-rose-400">
+                <MessageSquare className="size-5" />
+                Tuliskan Catatan Revisi Desain
+              </SheetTitle>
+              <SheetDescription className="text-xs">
+                Jelaskan bagian desain yang perlu diubah oleh tim desainer kami secara detail.
+              </SheetDescription>
+            </SheetHeader>
 
-          <div className="space-y-3 py-2 text-xs">
-            <Textarea
-              placeholder="Contoh: Mohon perbesar logo di bagian dada 2cm dan ganti warna tulisan menjadi putih..."
-              value={revisionNotes}
-              onChange={(e) => setRevisionNotes(e.target.value)}
-              className="rounded-xl text-xs min-h-[100px]"
-            />
+            <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+              <Textarea
+                placeholder="Contoh: Mohon perbesar logo di bagian dada 2cm dan ganti warna tulisan menjadi putih..."
+                value={revisionNotes}
+                onChange={(e) => setRevisionNotes(e.target.value)}
+                className="rounded-xl text-xs min-h-[100px]"
+              />
+            </div>
+
+            <SheetFooter className="p-6 pt-4 border-t border-border bg-background shrink-0 flex-col-reverse sm:flex-row gap-2 justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRevisionDialogOpen(false)}
+                className="rounded-xl text-xs font-semibold h-9 px-4"
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                disabled={revisionMutation.isPending || !revisionNotes.trim()}
+                onClick={handleRevisionSubmit}
+                className="rounded-xl text-xs font-semibold h-9 px-4 gap-2 bg-rose-600 hover:bg-rose-700 text-white"
+              >
+                {revisionMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
+                Kirim Permintaan Revisi
+              </Button>
+            </SheetFooter>
           </div>
-
-          <DialogFooter className="gap-2 sm:gap-2 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setRevisionDialogOpen(false)}
-              className="rounded-xl text-xs font-semibold h-9 px-4"
-            >
-              Batal
-            </Button>
-            <Button
-              type="button"
-              disabled={revisionMutation.isPending || !revisionNotes.trim()}
-              onClick={handleRevisionSubmit}
-              className="rounded-xl text-xs font-semibold h-9 px-4 gap-2 bg-rose-600 hover:bg-rose-700 text-white"
-            >
-              {revisionMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
-              Kirim Permintaan Revisi
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

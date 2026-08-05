@@ -50,7 +50,12 @@ export function AccountSwitcher() {
           <AvatarFallback>{getInitials(name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="min-w-56 space-y-1 rounded-lg" side="bottom" align="end" sideOffset={4}>
+      <DropdownMenuContent
+        className="min-w-56 space-y-1 rounded-lg"
+        side="bottom"
+        align="end"
+        sideOffset={4}
+      >
         <DropdownMenuLabel className="p-0 font-normal">
           <div className="flex items-center gap-2 px-2 py-1.5 text-left text-sm">
             <Avatar className="size-9 rounded-lg">
@@ -59,13 +64,18 @@ export function AccountSwitcher() {
             </Avatar>
             <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
               <span className="truncate font-semibold">{name}</span>
-              <span className="truncate text-muted-foreground text-xs">{email}</span>
+              <span className="truncate text-muted-foreground text-xs">
+                {email}
+              </span>
             </div>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => router.push("/dashboard/profile")}
+            className="cursor-pointer"
+          >
             <BadgeCheck className="mr-2 size-4" />
             Profil Akun
           </DropdownMenuItem>

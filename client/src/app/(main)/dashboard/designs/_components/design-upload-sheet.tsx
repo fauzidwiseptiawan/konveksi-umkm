@@ -1,20 +1,20 @@
 "use client";
 
-import { useState } from "react";
 import { FileUp, Loader2, UploadCloud } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useUploadRevision,
@@ -23,19 +23,19 @@ import {
 import { ApiClientError } from "@/services/api-client";
 import type { Design } from "@/types/entities/design.types";
 
-interface DesignUploadDialogProps {
+interface DesignUploadSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   design: Design | null;
   type?: "mockup" | "vector";
 }
 
-export function DesignUploadDialog({
+export function DesignUploadSheet({
   open,
   onOpenChange,
   design,
   type = "mockup",
-}: DesignUploadDialogProps) {
+}: DesignUploadSheetProps) {
   const [file, setFile] = useState<File | null>(null);
   const [notes, setNotes] = useState("");
 
@@ -95,48 +95,55 @@ export function DesignUploadDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md rounded-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base font-semibold">
-            <UploadCloud className="size-5 text-primary" />
-            {type === "mockup"
-              ? "Unggah Revisi Mockup Desain"
-              : "Unggah File Vektor Cetak (AI/CDR/EPS)"}
-          </DialogTitle>
-          <DialogDescription className="text-xs">
-            {type === "mockup"
-              ? `Unggah gambar pratinjau prasetel mockup (PNG/JPG) untuk pesanan ${design?.order?.orderNumber || ""}.`
-              : `Unggah berkas vektor sablon asli (AI, CDR, EPS, PDF - Maks 25MB) untuk tim produksi.`}
-          </DialogDescription>
-        </DialogHeader>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0"
+      >
+        <form onSubmit={handleSubmit} className="flex flex-col h-full w-full">
+          <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
+            <SheetTitle className="flex items-center gap-2 text-base font-semibold">
+              <UploadCloud className="size-5 text-primary" />
+              {type === "mockup"
+                ? "Unggah Revisi Mockup Desain"
+                : "Unggah File Vektor Cetak (AI/CDR/EPS)"}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              {type === "mockup"
+                ? `Unggah gambar pratinjau prasetel mockup (PNG/JPG) untuk pesanan ${design?.order?.orderNumber || ""}.`
+                : `Unggah berkas vektor sablon asli (AI, CDR, EPS, PDF - Maks 25MB) untuk tim produksi.`}
+            </SheetDescription>
+          </SheetHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
-          <div className="space-y-2">
-            <Label className="text-xs font-semibold">Pilih Berkas File</Label>
-            <Input
-              type="file"
-              accept={
-                type === "mockup"
-                  ? "image/png, image/jpeg, image/webp"
-                  : ".ai,.cdr,.eps,.pdf,.zip,.rar"
-              }
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="rounded-xl text-xs cursor-pointer"
-            />
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="space-y-2">
+              <Label className="text-xs font-semibold">Pilih Berkas File</Label>
+              <Input
+                type="file"
+                accept={
+                  type === "mockup"
+                    ? "image/png, image/jpeg, image/webp"
+                    : ".ai,.cdr,.eps,.pdf,.zip,.rar"
+                }
+                onChange={(e) => setFile(e.target.files?.[0] || null)}
+                className="rounded-xl text-xs cursor-pointer"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-xs font-semibold">
+                Catatan Revisi (Opsional)
+              </Label>
+              <Textarea
+                placeholder="Contoh: Perubahan warna sablon ke putih dan posisi logo digeser 2cm..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="rounded-xl text-xs min-h-20"
+              />
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-xs font-semibold">Catatan Revisi (Opsional)</Label>
-            <Textarea
-              placeholder="Contoh: Perubahan warna sablon ke putih dan posisi logo digeser 2cm..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className="rounded-xl text-xs min-h-[80px]"
-            />
-          </div>
-
-          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+          <SheetFooter className="p-6 pt-4 border-t border-border bg-background shrink-0 flex-col-reverse sm:flex-row gap-2 justify-end">
             <Button
               type="button"
               variant="outline"
@@ -154,9 +161,9 @@ export function DesignUploadDialog({
               <FileUp className="size-4" />
               Unggah Berkas
             </Button>
-          </DialogFooter>
+          </SheetFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }

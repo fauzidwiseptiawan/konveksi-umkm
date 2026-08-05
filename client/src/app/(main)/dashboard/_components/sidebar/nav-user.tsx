@@ -84,13 +84,13 @@ export function NavUser() {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
                 <CircleUser className="mr-2 size-4" />
                 Profil Saya
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
                 <ShieldCheck className="mr-2 size-4" />
-                Role: {roleName}
+                Pengaturan Website
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

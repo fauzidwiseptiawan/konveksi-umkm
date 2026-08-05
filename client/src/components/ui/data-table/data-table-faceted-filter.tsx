@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useMemo } from "react";
 
 export interface FilterOption {
   label: string;
@@ -20,24 +21,40 @@ interface DataTableFacetedFilterProps {
   value?: string;
   options: FilterOption[];
   onChange: (value: string) => void;
+  allLabel?: string;
   className?: string;
 }
 
 export function DataTableFacetedFilter({
   title,
-  value = "ALL",
+  value,
   options,
   onChange,
+  allLabel,
   className,
 }: DataTableFacetedFilterProps) {
+  const defaultAllLabel = allLabel || `Semua ${title}`;
+
+  const hasAllOption = useMemo(
+    () => options.some((opt) => opt.value === "ALL"),
+    [options],
+  );
+
+  const fullOptions = useMemo(() => {
+    if (hasAllOption) return options;
+    return [{ label: defaultAllLabel, value: "ALL" }, ...options];
+  }, [options, hasAllOption, defaultAllLabel]);
+
+  const currentValue = !value || value === "" ? "ALL" : value;
+
   return (
     <div className={cn("flex items-center gap-1.5", className)}>
-      <Select value={value} onValueChange={onChange}>
+      <Select value={currentValue} onValueChange={onChange}>
         <SelectTrigger className="h-9 min-w-32.5 max-w-50 border-dashed text-xs shadow-none">
-          <SelectValue placeholder={title} />
+          <SelectValue placeholder={defaultAllLabel} />
         </SelectTrigger>
         <SelectContent side="bottom" align="start">
-          {options.map((option) => {
+          {fullOptions.map((option) => {
             const Icon = option.icon;
             return (
               <SelectItem

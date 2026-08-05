@@ -21,7 +21,7 @@ import type { Order } from "@/types/entities/order.types";
 
 import { CalendarKpiCards } from "./calendar-kpi-cards";
 import { CalendarSidebarFilter, type CalendarFilterState } from "./calendar-sidebar-filter";
-import { EventDetailDialog } from "./event-detail-dialog";
+import { EventDetailSheet } from "./event-detail-sheet";
 import { mapOrdersToCalendarEvents } from "./events-mapper";
 
 const views = [
@@ -167,8 +167,8 @@ export function Calendar() {
         </div>
       </div>
 
-      {/* 3. Dialog Detail Event */}
-      <EventDetailDialog
+      {/* 3. Sheet Detail Event */}
+      <EventDetailSheet
         order={selectedOrder}
         open={dialogOpen}
         onOpenChange={setDialogOpen}

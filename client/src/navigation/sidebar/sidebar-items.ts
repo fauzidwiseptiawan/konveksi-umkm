@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Package,
   ReceiptText,
+  Settings,
   ShoppingBag,
   UserCheck,
   Users,
@@ -132,6 +133,13 @@ export const sidebarItems: NavGroup[] = [
     label: "Pengaturan Sistem",
     items: [
       {
+        id: "settings",
+        title: "Pengaturan Website",
+        url: "/dashboard/settings",
+        icon: Settings,
+        permission: "setting.view",
+      },
+      {
         id: "users",
         title: "Manajemen Pengguna",
         url: "/dashboard/users",
@@ -148,3 +156,4 @@ export const sidebarItems: NavGroup[] = [
     ],
   },
 ];
+

@@ -23,6 +23,7 @@ import { ProductionLogsModule } from "./modules/master/production-logs/productio
 import { PaymentsModule } from "./modules/master/payments/payments.module";
 import { ReportsModule } from "./modules/reports/reports.module";
 import { RolesModule } from "./modules/roles/roles.module";
+import { SystemSettingsModule } from "./modules/system-settings/system-settings.module";
 import { JwtAuthGuard } from "./modules/auth/guards/jwt-auth.guard";
 import { AppController } from "./app.controller";
 
@@ -38,6 +39,7 @@ import { AppController } from "./app.controller";
     MailModule,
     AuthModule,
     RolesModule,
+    SystemSettingsModule,
     CustomersModule,
     RawMaterialsModule,
     ProductsModule,

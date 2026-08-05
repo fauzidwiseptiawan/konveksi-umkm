@@ -23,11 +23,11 @@ import type { Design } from "@/types/entities/design.types";
 import { Design2DCanvas } from "./design-2d-canvas";
 import { Design3DPreview } from "./design-3d-preview";
 import { useDesignColumns } from "./design-columns";
-import { DesignCreateDialog } from "./design-create-dialog";
+import { DesignCreateSheet } from "./design-create-sheet";
 import { DesignGridCard } from "./design-grid-card";
 import { DesignHeader } from "./design-header";
 import { DesignKpiCards } from "./design-kpi-cards";
-import { DesignUploadDialog } from "./design-upload-dialog";
+import { DesignUploadSheet } from "./design-upload-sheet";
 
 export function DesignsView() {
   const [activeTab, setActiveTab] = useState<"list" | "studio2d" | "preview3d">("list");
@@ -288,14 +288,14 @@ export function DesignsView() {
         />
       )}
 
-      {/* Modal Buat Draft Desain Baru */}
-      <DesignCreateDialog
+      {/* Sheet Buat Draft Desain Baru */}
+      <DesignCreateSheet
         open={createDialogOpen}
         onOpenChange={setCreateDialogOpen}
       />
 
-      {/* Modal Upload Revisi */}
-      <DesignUploadDialog
+      {/* Sheet Upload Revisi */}
+      <DesignUploadSheet
         open={uploadDialogOpen}
         onOpenChange={setUploadDialogOpen}
         design={selectedDesign}

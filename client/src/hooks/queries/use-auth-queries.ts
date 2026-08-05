@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth.store";
-import type { LoginRequest, RegisterRequest } from "@/types/auth.types";
+import type { ChangePasswordRequest, LoginRequest, RegisterRequest, UpdateProfileRequest } from "@/types/auth.types";
 
 // Query keys
 export const authKeys = {
@@ -26,6 +26,32 @@ export function useProfile() {
     enabled: isAuthenticated,
     staleTime: 60 * 1000, // 1 menit — data sensitif
     gcTime: 2 * 60 * 1000,
+  });
+}
+
+// Hook: Update Profile
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ data, avatar }: { data: UpdateProfileRequest; avatar?: File }) => {
+      const result = await authService.updateProfile(data, avatar);
+      return result.data;
+    },
+    onSuccess: (updatedUser) => {
+      useAuthStore.getState().setUser(updatedUser);
+      queryClient.setQueryData(authKeys.profile(), updatedUser);
+    },
+  });
+}
+
+// Hook: Change Password
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: async (data: ChangePasswordRequest) => {
+      const result = await authService.changePassword(data);
+      return result.data;
+    },
   });
 }
 
@@ -115,3 +141,4 @@ export function useSilentRefresh() {
     refetchOnReconnect: false,
   });
 }
+

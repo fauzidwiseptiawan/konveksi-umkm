@@ -40,7 +40,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useDataTable } from "@/components/ui/data-table";
 import { useCustomers, useDeleteCustomer } from "@/hooks/queries/use-customer-queries";
 import type { Customer } from "@/types/entities/customer.types";
-import { CustomerDialog } from "./customer-dialog";
+import { CustomerSheet } from "./customer-sheet";
 
 export function OpportunitiesSection() {
   const {
@@ -284,7 +284,7 @@ export function OpportunitiesSection() {
         </CardContent>
       </Card>
 
-      <CustomerDialog
+      <CustomerSheet
         customer={selectedCustomer}
         open={dialogOpen}
         onOpenChange={setDialogOpen}

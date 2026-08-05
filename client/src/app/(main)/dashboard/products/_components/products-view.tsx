@@ -17,7 +17,7 @@ import { ApiClientError } from "@/services/api-client";
 import type { Product } from "@/types/entities/product.types";
 
 import { useProductColumns } from "./product-columns";
-import { ProductDialog } from "./product-dialog";
+import { ProductSheet } from "./product-sheet";
 import { ProductGridCard } from "./product-grid-card";
 import { ProductHeader } from "./product-header";
 
@@ -182,8 +182,8 @@ export function ProductsView() {
         )}
       />
 
-      {/* Modal Dialog */}
-      <ProductDialog
+      {/* Modal Sheet */}
+      <ProductSheet
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         product={editingProduct}

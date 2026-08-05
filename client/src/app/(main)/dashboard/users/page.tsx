@@ -1,6 +1,7 @@
-import { users } from "./_components/data";
-import { Users } from "./_components/users";
+"use client";
 
-export default function Page() {
-  return <Users users={users} />;
+import { UsersView } from "./_components";
+
+export default function UsersPage() {
+  return <UsersView />;
 }

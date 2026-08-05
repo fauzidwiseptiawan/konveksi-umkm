@@ -294,6 +294,20 @@ const INITIAL_PERMISSIONS = [
     module: "report",
     action: "view-sales",
   },
+
+  // Setting permissions
+  {
+    name: "View System Settings",
+    code: "setting.view",
+    module: "setting",
+    action: "view",
+  },
+  {
+    name: "Update System Settings",
+    code: "setting.update",
+    module: "setting",
+    action: "update",
+  },
 ];
 
 export async function seedPermissionsRolesUsers(prisma: PrismaClient) {

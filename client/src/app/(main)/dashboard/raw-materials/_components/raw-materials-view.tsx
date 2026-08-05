@@ -13,10 +13,10 @@ import { ApiClientError } from "@/services/api-client";
 import type { RawMaterial } from "@/types/entities/raw-material.types";
 
 import { useRawMaterialColumns } from "./raw-material-columns";
-import { RawMaterialDialog } from "./raw-material-dialog";
+import { RawMaterialSheet } from "./raw-material-sheet";
 import { RawMaterialGridCard } from "./raw-material-grid-card";
 import { RawMaterialHeader } from "./raw-material-header";
-import { StockAdjustDialog } from "./stock-adjust-dialog";
+import { StockAdjustSheet } from "./stock-adjust-sheet";
 
 export function RawMaterialsView() {
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
@@ -167,14 +167,14 @@ export function RawMaterialsView() {
         )}
       />
 
-      {/* Modal Dialogs */}
-      <RawMaterialDialog
+      {/* Modal Sheets */}
+      <RawMaterialSheet
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         rawMaterial={editingMaterial}
       />
 
-      <StockAdjustDialog
+      <StockAdjustSheet
         open={adjustOpen}
         onOpenChange={setAdjustOpen}
         rawMaterial={editingMaterial}

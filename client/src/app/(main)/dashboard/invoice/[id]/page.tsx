@@ -47,8 +47,8 @@ import { getImageUrl } from "@/lib/image-utils";
 import { ApiClientError } from "@/services/api-client";
 import type { InvoiceTemplateType } from "../_components/invoice-paper";
 import { InvoicePreview } from "../_components/invoice-preview";
-import { MarkPaidDialog } from "../_components/mark-paid-dialog";
-import { PaymentDialog } from "../_components/payment-dialog";
+import { MarkPaidSheet } from "../_components/mark-paid-sheet";
+import { PaymentSheet } from "../_components/payment-sheet";
 
 interface InvoiceDetailPageProps {
   params: Promise<{ id: string }>;
@@ -766,13 +766,13 @@ export default function InvoiceDetailPage({ params }: InvoiceDetailPageProps) {
         </div>
       </div>
 
-      {/* MODAL DIALOGS FOR PAYMENT ACTIONS */}
-      <MarkPaidDialog
+      {/* MODAL SHEETS FOR PAYMENT ACTIONS */}
+      <MarkPaidSheet
         open={markPaidOpen}
         onOpenChange={setMarkPaidOpen}
         invoice={invoice}
       />
-      <PaymentDialog
+      <PaymentSheet
         open={paymentOpen}
         onOpenChange={setPaymentOpen}
         invoice={invoice}

@@ -11,8 +11,8 @@ import type { Invoice } from "@/types/entities/invoice.types";
 import { useInvoiceColumns } from "./invoice-columns";
 import { InvoiceListHeader } from "./invoice-list-header";
 import { InvoiceKpiCards } from "./invoice-kpi-cards";
-import { MarkPaidDialog } from "./mark-paid-dialog";
-import { PaymentDialog } from "./payment-dialog";
+import { MarkPaidSheet } from "./mark-paid-sheet";
+import { PaymentSheet } from "./payment-sheet";
 
 export function InvoiceListView() {
   const [markPaidOpen, setMarkPaidOpen] = useState(false);
@@ -151,14 +151,14 @@ export function InvoiceListView() {
         }
       />
 
-      {/* Modal Dialogs */}
-      <MarkPaidDialog
+      {/* Modal Sheets */}
+      <MarkPaidSheet
         open={markPaidOpen}
         onOpenChange={setMarkPaidOpen}
         invoice={selectedInvoice}
       />
 
-      <PaymentDialog
+      <PaymentSheet
         open={paymentOpen}
         onOpenChange={setPaymentOpen}
         invoice={selectedInvoice}

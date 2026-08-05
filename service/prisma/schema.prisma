@@ -610,3 +610,28 @@ enum AlertType {
   OVERDUE_INVOICE
 }
 
+// ============================================================
+// DOMAIN: System & Company Settings
+// ============================================================
+
+model SystemSetting {
+  id              String   @id @default(uuid())
+  companyName     String   @default("Konveksi UMKM") @map("company_name") @db.VarChar(150)
+  logoUrl         String?  @map("logo_url") @db.VarChar(255)
+  faviconUrl      String?  @map("favicon_url") @db.VarChar(255)
+  npwp            String?  @db.VarChar(50)
+  phone           String?  @db.VarChar(30)
+  email           String?  @db.VarChar(255)
+  address         String?  @db.Text
+  bankName        String?  @map("bank_name") @db.VarChar(100)
+  bankAccountNo   String?  @map("bank_account_no") @db.VarChar(50)
+  bankAccountName String?  @map("bank_account_name") @db.VarChar(100)
+  invoiceNotes    String?  @map("invoice_notes") @db.Text
+  websiteUrl      String?  @map("website_url") @db.VarChar(255)
+  instagramUrl    String?  @map("instagram_url") @db.VarChar(255)
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+

@@ -50,6 +50,7 @@ Gunakan tombol **Authorize** di atas untuk memasukkan JWT Access Token dari endp
       "bearer",
     )
     .addTag("Authentication", "Endpoint Autentikasi, Register, Login, Refresh Token, Reset Password & Profile")
+    .addTag("Users", "Manajemen Akun Pengguna, Profil & Hak Peran Operasional")
     .addTag("Roles & Permissions", "Manajemen Role-Based Access Control (RBAC) & Hak Akses User")
     .addTag("Customers", "Manajemen Data Pelanggan / Client Konveksi")
     .addTag("Raw Materials", "Manajemen Stok & Harga Bahan Baku (Kain, Tinta, Aksesoris)")
@@ -60,6 +61,7 @@ Gunakan tombol **Authorize** di atas untuk memasukkan JWT Access Token dari endp
     .addTag("Payments", "Pencatatan Pembayaran DP & Pelunasan Transaksi")
     .addTag("Stock Movements", "Manajemen Pergerakan & Histori Stok Bahan (In, Out, Waste)")
     .addTag("Production Logs", "Tracking Tahap Produksi & Log Operasional Pabrik")
+    .addTag("System Settings", "Pengaturan Profil Konveksi, Rekening, NPWP, & Preferensi Sistem")
     .addTag("Reports & Analytics", "Dashboard 4 Pilar (Eksekutif, Produksi, Inventori, Penjualan, Keuangan AR Aging)")
     .addTag("Health & Infrastructure Check", "Pengecekan Kesehatan Server & Koneksi Database")
     .build();

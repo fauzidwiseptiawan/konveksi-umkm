@@ -10,7 +10,7 @@ import { ApiClientError } from "@/services/api-client";
 import type { Role } from "@/types/entities/role.types";
 
 import { useRoleColumns } from "./role-columns";
-import { RoleDialog } from "./role-dialog";
+import { RoleSheet } from "./role-sheet";
 import { RoleGridCard } from "./role-grid-card";
 import { RoleHeader } from "./role-header";
 import { RoleKpiCards } from "./role-kpi-cards";
@@ -185,8 +185,8 @@ export function RolesView() {
         )}
       />
 
-      {/* Modal Dialog */}
-      <RoleDialog
+      {/* Modal Sheet */}
+      <RoleSheet
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         role={editingRole}
