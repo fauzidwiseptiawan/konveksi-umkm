@@ -13,11 +13,14 @@ import {
   ParseFilePipe,
   MaxFileSizeValidator,
   FileTypeValidator,
+  Query,
+  BadRequestException,
 } from "@nestjs/common";
 import { Request, Response, CookieOptions } from "express";
 import { ApiTags } from "@nestjs/swagger";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { memoryStorage } from "multer";
+import { ConfigService } from "@nestjs/config";
 import { AuthService } from "./auth.service";
 import { Public } from "../../common/decorators/public.decorator";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
@@ -56,7 +59,10 @@ const getCookieOptions = (): CookieOptions => ({
 @ApiTags("Authentication")
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Public()
   @Post("register")
@@ -72,6 +78,31 @@ export class AuthController {
   @ApiVerifyEmail()
   async verifyEmail(@Body() dto: VerifyEmailDto) {
     return this.authService.verifyEmail(dto);
+  }
+
+  @Public()
+  @Get("verify-email")
+  async verifyEmailGet(
+    @Query("token") token: string,
+    @Res() res: Response,
+  ) {
+    const frontendUrl =
+      this.configService.get<string>("FRONTEND_URL") || "http://localhost:3000";
+    try {
+      if (!token) {
+        throw new BadRequestException("Token is required");
+      }
+      await this.authService.verifyEmail({ token });
+      return res.redirect(`${frontendUrl}/auth/login?verified=true`);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Verification failed";
+      return res.redirect(
+        `${frontendUrl}/auth/login?verified=false&error=${encodeURIComponent(
+          message,
+        )}`,
+      );
+    }
   }
 
   @Public()

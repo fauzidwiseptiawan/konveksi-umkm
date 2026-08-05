@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,6 +34,26 @@ export function LoginForm() {
       remember: false,
     },
   });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const verified = params.get("verified");
+      if (verified === "true") {
+        toast.success("Email Anda berhasil diverifikasi! Silakan login.");
+      } else if (verified === "false") {
+        const errorMsg = params.get("error") || "Token verifikasi tidak valid atau kedaluwarsa.";
+        toast.error(errorMsg);
+      }
+      // Bersihkan search params agar toast tidak muncul lagi saat refresh halaman
+      if (verified) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("verified");
+        url.searchParams.delete("error");
+        window.history.replaceState({}, document.title, url.pathname);
+      }
+    }
+  }, []);
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     loginMutation.mutate(
