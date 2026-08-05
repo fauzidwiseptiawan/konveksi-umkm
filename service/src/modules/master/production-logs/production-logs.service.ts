@@ -36,7 +36,42 @@ export class ProductionLogsService {
     private readonly prisma: PrismaService,
   ) {}
 
+  /**
+   * Memastikan semua order yang berstatus IN_PRODUCTION, QC, READY, atau DELIVERED
+   * telah memiliki 6 tahap log produksi secara otomatis (Idempotent).
+   */
+  async ensureActiveOrdersHaveStages(): Promise<void> {
+    const activeOrders = await this.prisma.order.findMany({
+      where: {
+        status: { in: ["IN_PRODUCTION", "QC", "READY", "DELIVERED"] },
+        deletedAt: null,
+      },
+      select: { id: true, status: true },
+    });
+
+    for (const order of activeOrders) {
+      const existingCount = await this.repository.count({ orderId: order.id });
+      if (existingCount === 0) {
+        const isCompletedOrder = ["QC", "READY", "DELIVERED"].includes(order.status);
+        const stages = PRODUCTION_STAGES.map((stage) => ({
+          orderId: order.id,
+          stage,
+          status: isCompletedOrder ? ("DONE" as const) : ("PENDING" as const),
+          startedAt: isCompletedOrder ? new Date() : null,
+          completedAt: isCompletedOrder ? new Date() : null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }));
+
+        await this.repository.createMany(stages);
+      }
+    }
+  }
+
   async findAll(query: QueryProductionLogInput) {
+    // Jalankan jaminan auto-init untuk order aktif/selesai
+    await this.ensureActiveOrdersHaveStages();
+
     const { page, limit, sort, order, orderId, stage, status, include } = query;
     const skip = (page - 1) * limit;
     const includeRelations = include !== false;
@@ -75,6 +110,7 @@ export class ProductionLogsService {
   }
 
   async findByOrder(orderId: string) {
+    await this.initStages(orderId);
     return this.repository.findByOrderId(orderId, LOG_INCLUDE);
   }
 
@@ -108,7 +144,26 @@ export class ProductionLogsService {
       updateData.completedAt = new Date();
     }
 
-    return this.repository.update(id, updateData, LOG_INCLUDE);
+    const updated = await this.repository.update(id, updateData, LOG_INCLUDE);
+
+    // Otomatisasi: Jika seluruh 6 tahap order ini sudah DONE/SKIPPED & order berstatus IN_PRODUCTION,
+    // majukan status order ke QC!
+    const allStages = await this.repository.findByOrderId(log.orderId);
+    const allFinished = allStages.every((s) => s.status === "DONE" || s.status === "SKIPPED");
+
+    if (allFinished) {
+      const order = await this.prisma.order.findUnique({
+        where: { id: log.orderId },
+      });
+      if (order && order.status === "IN_PRODUCTION") {
+        await this.prisma.order.update({
+          where: { id: log.orderId },
+          data: { status: "QC" },
+        });
+      }
+    }
+
+    return updated;
   }
 
   /**
@@ -125,10 +180,13 @@ export class ProductionLogsService {
     const existing = await this.repository.count({ orderId });
     if (existing > 0) return;
 
+    const isCompletedOrder = ["QC", "READY", "DELIVERED"].includes(order.status);
     const stages = PRODUCTION_STAGES.map((stage) => ({
       orderId,
       stage,
-      status: "PENDING" as const,
+      status: isCompletedOrder ? ("DONE" as const) : ("PENDING" as const),
+      startedAt: isCompletedOrder ? new Date() : null,
+      completedAt: isCompletedOrder ? new Date() : null,
       createdAt: new Date(),
       updatedAt: new Date(),
     }));

@@ -34,7 +34,7 @@ export function mapOrdersToCalendarEvents(
   orders: Order[],
   filterType: string = "all",
   searchQuery: string = "",
-  statusFilter: string = "all"
+  statusFilter: string = "all",
 ): CalendarEventItem[] {
   if (!orders || !Array.isArray(orders)) return [];
 
@@ -62,7 +62,8 @@ export function mapOrdersToCalendarEvents(
     if (order.deadline && (filterType === "all" || filterType === "deadline")) {
       events.push({
         id: `deadline-${order.id}`,
-        title: `📦 Deadline: ${order.orderNumber} (${customerName})`,
+        // Hapus emoji di sini:
+        title: `Deadline: ${order.orderNumber} (${customerName})`,
         start: new Date(order.deadline).toISOString(),
         allDay: true,
         color: statusColor,
@@ -82,7 +83,8 @@ export function mapOrdersToCalendarEvents(
     if (order.orderedAt && (filterType === "all" || filterType === "ordered")) {
       events.push({
         id: `ordered-${order.id}`,
-        title: `🛒 Order Masuk: ${order.orderNumber}`,
+        // Hapus emoji di sini:
+        title: `Order Masuk: ${order.orderNumber}`,
         start: new Date(order.orderedAt).toISOString(),
         allDay: true,
         color: "var(--chart-1, #3b82f6)",
@@ -108,9 +110,12 @@ export function mapOrdersToCalendarEvents(
         if (log.startedAt) {
           events.push({
             id: `prod-${log.id}`,
-            title: `⚙️ [${log.stage}] ${order.orderNumber}`,
+            // Hapus emoji di sini:
+            title: `[${log.stage}] ${order.orderNumber}`,
             start: new Date(log.startedAt).toISOString(),
-            end: log.completedAt ? new Date(log.completedAt).toISOString() : undefined,
+            end: log.completedAt
+              ? new Date(log.completedAt).toISOString()
+              : undefined,
             allDay: false,
             color: "var(--chart-3, #06b6d4)",
             extendedProps: {

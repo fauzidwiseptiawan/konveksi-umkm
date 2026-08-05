@@ -7,6 +7,7 @@ import type {
   CreateOrderInput,
   Order,
 } from "@/types/entities/order.types";
+import { productionLogKeys } from "./use-production-log-queries";
 
 export const orderKeys = {
   all: ["orders"] as const,
@@ -48,6 +49,7 @@ export function useCreateOrder() {
     mutationFn: (data: CreateOrderInput) => ordersService.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
+      queryClient.invalidateQueries({ queryKey: productionLogKeys.all });
     },
   });
 }
@@ -64,6 +66,7 @@ export function useChangeOrderStatus() {
     }) => ordersService.changeStatus(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
+      queryClient.invalidateQueries({ queryKey: productionLogKeys.all });
     },
   });
 }
@@ -74,6 +77,7 @@ export function useDeleteOrder() {
     mutationFn: (id: string) => ordersService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
+      queryClient.invalidateQueries({ queryKey: productionLogKeys.all });
     },
   });
 }

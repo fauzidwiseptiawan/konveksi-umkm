@@ -24,6 +24,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
+import { useProductionLogsByOrder } from "@/hooks/queries/use-production-log-queries";
 import type { Order } from "@/types/entities/order.types";
 
 interface EventDetailSheetProps {
@@ -200,6 +201,9 @@ export function EventDetailSheet({
                   {formatCurrency(Number(order.totalAmount))}
                 </span>
               </div>
+
+              {/* Tahap Produksi Timeline */}
+              <OrderProductionTimeline orderId={order.id} />
             </div>
           </div>
 
@@ -216,5 +220,70 @@ export function EventDetailSheet({
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+function OrderProductionTimeline({ orderId }: { orderId: string }) {
+  const { data: logs = [], isLoading } = useProductionLogsByOrder(orderId);
+
+  if (isLoading) {
+    return (
+      <div className="p-3 text-center text-xs text-muted-foreground italic">
+        Memuat timeline tahap produksi...
+      </div>
+    );
+  }
+
+  if (logs.length === 0) {
+    return null;
+  }
+
+  const doneCount = logs.filter((l) => l.status === "DONE").length;
+
+  return (
+    <div className="space-y-2 pt-2 border-t">
+      <div className="flex items-center justify-between">
+        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+          <Clock className="size-3.5" /> Progress 6 Tahap Produksi ({doneCount}/{logs.length} Selesai)
+        </h4>
+        <Link
+          href="/dashboard/production-logs"
+          className="text-[11px] font-medium text-primary hover:underline flex items-center gap-1"
+        >
+          Buka Dashboard Log <ExternalLink className="size-3" />
+        </Link>
+      </div>
+
+      <div className="space-y-1.5">
+        {logs.map((log) => (
+          <div
+            key={log.id}
+            className={`flex items-center justify-between p-2 rounded-lg border text-xs ${
+              log.status === "DONE"
+                ? "border-emerald-500/30 bg-emerald-500/5 text-foreground"
+                : log.status === "IN_PROGRESS"
+                  ? "border-amber-500/50 bg-amber-500/5 font-semibold text-foreground"
+                  : "border-border/60 bg-muted/20 text-muted-foreground"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <span className="font-medium text-[11px]">{log.stage}</span>
+            </div>
+            <Badge
+              variant={
+                log.status === "DONE"
+                  ? "default"
+                  : log.status === "IN_PROGRESS"
+                    ? "secondary"
+                    : "outline"
+              }
+              className="text-[10px] px-1.5 py-0"
+            >
+              {log.status}
+            </Badge>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

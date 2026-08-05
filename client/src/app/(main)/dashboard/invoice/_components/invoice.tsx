@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useCreateInvoice } from "@/hooks/queries/use-invoice-queries";
 import { useCreateOrder } from "@/hooks/queries/use-order-queries";
@@ -15,11 +15,16 @@ import { defaultInvoiceValues } from "./data";
 
 export function Invoice() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const createOrderMutation = useCreateOrder();
   const createInvoiceMutation = useCreateInvoice();
 
+  // Baca URL query params dari Kalender: ?deadline=YYYY-MM-DD&mode=create
+  const urlDeadline = searchParams.get("deadline") ?? "";
+  const urlMode = searchParams.get("mode") === "create" ? "create" : "select";
+
   // Mode: select existing vs create new order
-  const [mode, setMode] = useState<"select" | "create">("select");
+  const [mode, setMode] = useState<"select" | "create">(urlMode);
 
   // Template Tab State (Standard, Payment, Business)
   const [templateType, setTemplateType] = useState<InvoiceTemplateType>("invoice");
@@ -33,7 +38,8 @@ export function Invoice() {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [sablonTechnique, setSablonTechnique] = useState<string>("Plastisol Premium");
   const [colorCount, setColorCount] = useState<number>(3);
-  const [deadline, setDeadline] = useState<string>("");
+  // Jika ada tanggal dari kalender (klik tanggal), gunakan sebagai deadline pesanan baru
+  const [deadline, setDeadline] = useState<string>(urlDeadline);
   const [estimatedProductionTime, setEstimatedProductionTime] = useState<string>("7 - 14 Hari Kerja");
   const [materialStandard, setMaterialStandard] = useState<string>("Cotton Combed 30s Premium");
   const [dpPercentage, setDpPercentage] = useState<number>(50);
@@ -48,10 +54,14 @@ export function Invoice() {
     },
   ]);
 
-  // Shared Due Date & Notes
-  const defaultDueDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
+  // Shared Due Date & Notes — gunakan deadline dari kalender + 14 hari sebagai default jatuh tempo
+  const defaultDueDate = urlDeadline
+    ? new Date(new Date(urlDeadline).getTime() + 14 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .split("T")[0]
+    : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .split("T")[0];
   const [dueAt, setDueAt] = useState<string>(defaultDueDate);
   const [notes, setNotes] = useState<string>("");
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Layers, Package, Phone, User } from "lucide-react";
+import { Boxes, Calendar, Layers, Package, Phone, User } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -82,6 +82,17 @@ export function TaskCard({ task, isOverlay = false }: TaskCardProps) {
             {task.itemCount} item
           </span>
         </div>
+
+        {task.rawOrder?.productionLogs && task.rawOrder.productionLogs.length > 0 && (
+          <div className="flex items-center justify-between text-[10px] text-muted-foreground bg-muted/40 px-2.5 py-1 rounded-lg border border-border/40">
+            <span className="font-medium text-foreground flex items-center gap-1">
+              <Boxes className="size-3 text-primary" /> Tahap Pabrik
+            </span>
+            <span className="font-mono font-bold text-primary">
+              {task.rawOrder.productionLogs.filter((l: any) => l.status === "DONE").length}/{task.rawOrder.productionLogs.length} Selesai
+            </span>
+          </div>
+        )}
 
         {task.deadline && (
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground bg-muted/30 px-2 py-1 rounded-lg">

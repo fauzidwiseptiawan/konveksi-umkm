@@ -2,6 +2,7 @@ import {
   Boxes,
   Calendar,
   CheckSquare,
+  FileSpreadsheet,
   Image as ImageIcon,
   Kanban,
   LayoutDashboard,
@@ -118,6 +119,13 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/designs",
         icon: ImageIcon,
         permission: "design.view",
+      },
+      {
+        id: "production-logs",
+        title: "Log & Tahap Produksi",
+        url: "/dashboard/production-logs",
+        icon: FileSpreadsheet,
+        permission: "production-log.view",
       },
       {
         id: "invoice",
