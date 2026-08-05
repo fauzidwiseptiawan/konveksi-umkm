@@ -6,14 +6,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { LucideIcon } from "lucide-react";
 import {
   Boxes,
+  Calendar,
   FileSpreadsheet,
   Image as ImageIcon,
+  Kanban,
   KeyRound,
+  LayoutDashboard,
   Loader2,
   Lock,
+  MessageSquare,
   Package,
   ReceiptText,
   Search,
+  Settings,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -60,6 +65,10 @@ interface RoleSheetProps {
 }
 
 const MODULE_ICONS: Record<string, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  chat: MessageSquare,
+  calendar: Calendar,
+  kanban: Kanban,
   user: Users,
   role: Lock,
   permission: KeyRound,
@@ -70,10 +79,17 @@ const MODULE_ICONS: Record<string, LucideIcon> = {
   invoice: ReceiptText,
   design: ImageIcon,
   "production-log": FileSpreadsheet,
+  "stock-movement": Boxes,
+  payment: ReceiptText,
   report: Sparkles,
+  setting: Settings,
 };
 
 const MODULE_LABELS: Record<string, string> = {
+  dashboard: "Dashboard Utama",
+  chat: "Pesan & Chat Internal",
+  calendar: "Jadwal & Kalender Produksi",
+  kanban: "Kanban Pengerjaan",
   user: "Pengguna (Users)",
   role: "Role & Wewenang",
   permission: "Hak Akses System",
@@ -87,6 +103,7 @@ const MODULE_LABELS: Record<string, string> = {
   "stock-movement": "Pergerakan Stok",
   payment: "Pembayaran & DP",
   report: "Laporan & Analitik",
+  setting: "Pengaturan Website",
 };
 
 export function RoleSheet({ open, onOpenChange, role }: RoleSheetProps) {

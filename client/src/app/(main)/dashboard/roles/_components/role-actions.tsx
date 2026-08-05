@@ -40,7 +40,7 @@ export function RoleActions({
         <DropdownMenuContent align="end" className="rounded-xl">
           {canUpdate && onEdit && (
             <DropdownMenuItem onClick={() => onEdit(role)}>
-              <Edit2 className="mr-2 size-4" /> Edit Role & Hak Akses
+              <Edit2 className="mr-2 size-4" /> Atur Akses
             </DropdownMenuItem>
           )}
           {canDelete && !isSystem && onDelete && (
@@ -48,7 +48,7 @@ export function RoleActions({
               onClick={() => onDelete(role)}
               className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
             >
-              <Trash2 className="mr-2 size-4" /> Hapus Role
+              <Trash2 className="mr-2 size-4" /> Hapus
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>

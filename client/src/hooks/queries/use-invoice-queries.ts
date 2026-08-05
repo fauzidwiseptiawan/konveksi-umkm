@@ -8,7 +8,6 @@ import {
 import { invoiceService } from "@/services/invoice.service";
 import type {
   CreateInvoiceInput,
-  Invoice,
   InvoiceQueryParams,
   MarkInvoicePaidInput,
 } from "@/types/entities/invoice.types";

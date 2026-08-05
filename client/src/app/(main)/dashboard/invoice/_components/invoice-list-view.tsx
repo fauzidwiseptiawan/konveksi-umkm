@@ -3,14 +3,21 @@
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
-import { DataTable, DataTableFacetedFilter, useDataTable } from "@/components/ui/data-table";
-import { useInvoices, useCancelInvoice } from "@/hooks/queries/use-invoice-queries";
+import {
+  DataTable,
+  DataTableFacetedFilter,
+  useDataTable,
+} from "@/components/ui/data-table";
+import {
+  useCancelInvoice,
+  useInvoices,
+} from "@/hooks/queries/use-invoice-queries";
 import { usePermissions } from "@/hooks/use-permissions";
 import type { Invoice } from "@/types/entities/invoice.types";
 
 import { useInvoiceColumns } from "./invoice-columns";
-import { InvoiceListHeader } from "./invoice-list-header";
 import { InvoiceKpiCards } from "./invoice-kpi-cards";
+import { InvoiceListHeader } from "./invoice-list-header";
 import { MarkPaidSheet } from "./mark-paid-sheet";
 import { PaymentSheet } from "./payment-sheet";
 
@@ -72,18 +79,25 @@ export function InvoiceListView() {
     setPaymentOpen(true);
   }, []);
 
-  const handleCancelInvoice = useCallback((invoice: Invoice) => {
-    if (confirm(`Apakah Anda yakin ingin membatalkan faktur '${invoice.invoiceNumber}'?`)) {
-      cancelMutation.mutate(invoice.id, {
-        onSuccess: () => {
-          toast.success("Faktur berhasil dibatalkan.");
-        },
-        onError: (err) => {
-          toast.error(err.message || "Gagal membatalkan faktur.");
-        },
-      });
-    }
-  }, [cancelMutation]);
+  const handleCancelInvoice = useCallback(
+    (invoice: Invoice) => {
+      if (
+        confirm(
+          `Apakah Anda yakin ingin membatalkan faktur '${invoice.invoiceNumber}'?`,
+        )
+      ) {
+        cancelMutation.mutate(invoice.id, {
+          onSuccess: () => {
+            toast.success("Faktur berhasil dibatalkan.");
+          },
+          onError: (err) => {
+            toast.error(err.message || "Gagal membatalkan faktur.");
+          },
+        });
+      }
+    },
+    [cancelMutation],
+  );
 
   // Unpack backend response envelope
   const rawData = invoicesRes as any;

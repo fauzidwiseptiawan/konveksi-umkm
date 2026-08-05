@@ -1,15 +1,28 @@
 "use client";
 
-import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Boxes,
+  CheckCircle2,
+  Hourglass,
+  Loader2,
+  Settings,
+  SkipForward,
+  User,
+} from "lucide-react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Boxes, CheckCircle2, Clock, Loader2, User } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -25,13 +38,12 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
 import { useUpdateProductionLog } from "@/hooks/queries/use-production-log-queries";
 import { useUsers } from "@/hooks/queries/use-user-queries";
 import type {
   ProductionLog,
-  ProductionStage,
-  ProductionStatus,
+  ProductionStage
 } from "@/types/entities/production-log.types";
 
 const logSchema = z.object({
@@ -107,7 +119,7 @@ export function ProductionLogSheet({
         onError: (err) => {
           toast.error(err.message || "Gagal memperbarui status log produksi.");
         },
-      }
+      },
     );
   };
 
@@ -117,7 +129,10 @@ export function ProductionLogSheet({
         side="right"
         className="w-full sm:max-w-md md:max-w-lg flex flex-col h-full p-0 gap-0"
       >
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full w-full">
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col h-full w-full"
+        >
           {/* ZONA 1: FIXED HEADER */}
           <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
             <SheetTitle className="flex items-center gap-2 font-bold text-xl">
@@ -125,7 +140,8 @@ export function ProductionLogSheet({
               Update Tahap Operasional Pabrik
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground">
-              Catat kemajuan pengerjaan, tetapkan operator pabrik, dan catat kendala teknis.
+              Catat kemajuan pengerjaan, tetapkan operator pabrik, dan catat
+              kendala teknis.
             </SheetDescription>
           </SheetHeader>
 
@@ -134,19 +150,28 @@ export function ProductionLogSheet({
             {log && (
               <div className="rounded-xl border bg-muted/40 p-3 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground font-medium">Nomor SPK / Order:</span>
-                  <Badge variant="outline" className="font-mono font-bold text-xs">
+                  <span className="text-muted-foreground font-medium">
+                    Nomor SPK / Order:
+                  </span>
+                  <Badge
+                    variant="outline"
+                    className="font-mono font-bold text-xs"
+                  >
                     {log.order?.orderNumber ?? "SPK Unnamed"}
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground font-medium">Pelanggan:</span>
+                  <span className="text-muted-foreground font-medium">
+                    Pelanggan:
+                  </span>
                   <span className="font-semibold text-foreground">
                     {log.order?.customer?.name ?? "Umum"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between border-t pt-2">
-                  <span className="text-muted-foreground font-medium">Tahap Produksi:</span>
+                  <span className="text-muted-foreground font-medium">
+                    Tahap Produksi:
+                  </span>
                   <span className="font-bold text-primary">
                     {STAGE_LABELS[log.stage] ?? log.stage}
                   </span>
@@ -160,21 +185,52 @@ export function ProductionLogSheet({
                 name="status"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="prod-log-status" className="font-semibold text-xs">
+                    <FieldLabel
+                      htmlFor="prod-log-status"
+                      className="font-semibold text-xs"
+                    >
                       Status Pengerjaan *
                     </FieldLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger id="prod-log-status" className="text-xs rounded-xl">
+                      <SelectTrigger
+                        id="prod-log-status"
+                        className="text-xs rounded-xl"
+                      >
                         <SelectValue placeholder="Pilih status pengerjaan" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="PENDING">⌛ PENDING (Menunggu)</SelectItem>
-                        <SelectItem value="IN_PROGRESS">⚙️ IN_PROGRESS (Sedang Dikerjakan)</SelectItem>
-                        <SelectItem value="DONE">✅ DONE (Selesai Tahap)</SelectItem>
-                        <SelectItem value="SKIPPED">⏭️ SKIPPED (Dilewati)</SelectItem>
+                        <SelectItem value="PENDING">
+                          <div className="flex items-center gap-2">
+                            <Hourglass className="w-4 h-4" />
+                            <span>PENDING (Menunggu)</span>
+                          </div>
+                        </SelectItem>
+
+                        <SelectItem value="IN_PROGRESS">
+                          <div className="flex items-center gap-2">
+                            <Settings className="w-4 h-4" />
+                            <span>IN_PROGRESS (Sedang Dikerjakan)</span>
+                          </div>
+                        </SelectItem>
+
+                        <SelectItem value="DONE">
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>DONE (Selesai Tahap)</span>
+                          </div>
+                        </SelectItem>
+
+                        <SelectItem value="SKIPPED">
+                          <div className="flex items-center gap-2">
+                            <SkipForward className="w-4 h-4" />
+                            <span>SKIPPED (Dilewati)</span>
+                          </div>
+                        </SelectItem>
                       </SelectContent>
                     </Select>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -184,11 +240,21 @@ export function ProductionLogSheet({
                 name="staffId"
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel htmlFor="prod-log-staff" className="font-semibold text-xs flex items-center gap-1">
-                      <User className="size-3.5 text-muted-foreground" /> Operator / Staff Bertanggung Jawab
+                    <FieldLabel
+                      htmlFor="prod-log-staff"
+                      className="font-semibold text-xs flex items-center gap-1"
+                    >
+                      <User className="size-3.5 text-muted-foreground" />{" "}
+                      Operator / Staff Bertanggung Jawab
                     </FieldLabel>
-                    <Select onValueChange={field.onChange} value={field.value || undefined}>
-                      <SelectTrigger id="prod-log-staff" className="text-xs rounded-xl">
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value || undefined}
+                    >
+                      <SelectTrigger
+                        id="prod-log-staff"
+                        className="text-xs rounded-xl"
+                      >
                         <SelectValue placeholder="Pilih operator pabrik (opsional)" />
                       </SelectTrigger>
                       <SelectContent>
@@ -208,7 +274,10 @@ export function ProductionLogSheet({
                 name="notes"
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel htmlFor="prod-log-notes" className="font-semibold text-xs">
+                    <FieldLabel
+                      htmlFor="prod-log-notes"
+                      className="font-semibold text-xs"
+                    >
                       Catatan Kendala & Operasional Pabrik
                     </FieldLabel>
                     <Textarea
@@ -226,10 +295,19 @@ export function ProductionLogSheet({
 
           {/* ZONA 3: FIXED FOOTER */}
           <SheetFooter className="p-6 pt-4 border-t border-border bg-background shrink-0 flex-col-reverse sm:flex-row gap-2 justify-end">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-xl text-xs">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="rounded-xl text-xs"
+            >
               Batal
             </Button>
-            <Button type="submit" disabled={isPending} className="rounded-xl text-xs font-semibold">
+            <Button
+              type="submit"
+              disabled={isPending}
+              className="rounded-xl text-xs font-semibold"
+            >
               {isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
               Simpan Update Status
             </Button>

@@ -39,7 +39,7 @@ export function ProductActions({
         <DropdownMenuContent align="end" className="rounded-xl">
           {canUpdate && onEdit && (
             <DropdownMenuItem onClick={() => onEdit(product)}>
-              <Edit2 className="mr-2 size-4" /> Edit Produk
+              <Edit2 className="mr-2 size-4" /> Edit
             </DropdownMenuItem>
           )}
           {canDelete && onDelete && (
@@ -47,7 +47,7 @@ export function ProductActions({
               onClick={() => onDelete(product)}
               className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
             >
-              <Trash2 className="mr-2 size-4" /> Hapus Produk
+              <Trash2 className="mr-2 size-4" /> Hapus
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>

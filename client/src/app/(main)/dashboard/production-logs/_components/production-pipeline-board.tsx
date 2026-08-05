@@ -58,7 +58,7 @@ export function ProductionPipelineBoard({
             key={stageItem.key}
             className="rounded-xl border shadow-xs flex flex-col bg-card"
           >
-            <CardHeader className="p-3.5 pb-2 border-b flex flex-row items-center justify-between space-y-0 bg-muted/20">
+            <CardHeader className="pb-2 border-b flex flex-row items-center justify-between space-y-0 bg-muted/20">
               <div className="flex items-center gap-2">
                 <span className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground font-bold text-xs">
                   {stageItem.number}

@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { DataTable, useDataTable } from "@/components/ui/data-table";
 import { useProductionLogs } from "@/hooks/queries/use-production-log-queries";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -10,6 +9,7 @@ import type {
   ProductionStatus,
   QueryProductionLogParams,
 } from "@/types/entities/production-log.types";
+import { useMemo, useState } from "react";
 
 import { getProductionLogColumns } from "./production-log-columns";
 import { ProductionLogHeader } from "./production-log-header";
@@ -28,7 +28,7 @@ export function ProductionLogsView() {
   const [selectedLog, setSelectedLog] = useState<ProductionLog | null>(null);
 
   const { page, setPage, limit, setLimit, search, setSearch } = useDataTable({
-    initialLimit: 50,
+    initialLimit: 10,
   });
 
   const queryParamsWithFilters: QueryProductionLogParams = useMemo(() => {

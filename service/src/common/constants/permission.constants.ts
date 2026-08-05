@@ -103,6 +103,34 @@ export const PERMISSIONS = {
     VIEW: "setting.view",
     UPDATE: "setting.update",
   },
+
+  // Dashboard Utama
+  DASHBOARD: {
+    VIEW: "dashboard.view",
+    CREATE: "dashboard.create",
+    UPDATE: "dashboard.update",
+  },
+
+  // Pesan & Chat Internal
+  CHAT: {
+    VIEW: "chat.view",
+    CREATE: "chat.create",
+    UPDATE: "chat.update",
+  },
+
+  // Jadwal & Kalender Produksi
+  CALENDAR: {
+    VIEW: "calendar.view",
+    CREATE: "calendar.create",
+    UPDATE: "calendar.update",
+  },
+
+  // Kanban Pengerjaan
+  KANBAN: {
+    VIEW: "kanban.view",
+    CREATE: "kanban.create",
+    UPDATE: "kanban.update",
+  },
 } as const;
 
 export function getAllPermissions(): string[] {

@@ -308,6 +308,86 @@ const INITIAL_PERMISSIONS = [
     module: "setting",
     action: "update",
   },
+
+  // Dashboard permissions
+  {
+    name: "View Dashboard",
+    code: "dashboard.view",
+    module: "dashboard",
+    action: "view",
+  },
+  {
+    name: "Create Dashboard Widget",
+    code: "dashboard.create",
+    module: "dashboard",
+    action: "create",
+  },
+  {
+    name: "Update Dashboard Settings",
+    code: "dashboard.update",
+    module: "dashboard",
+    action: "update",
+  },
+
+  // Chat permissions
+  {
+    name: "View Internal Chat",
+    code: "chat.view",
+    module: "chat",
+    action: "view",
+  },
+  {
+    name: "Create Chat Message",
+    code: "chat.create",
+    module: "chat",
+    action: "create",
+  },
+  {
+    name: "Update Chat Message",
+    code: "chat.update",
+    module: "chat",
+    action: "update",
+  },
+
+  // Calendar permissions
+  {
+    name: "View Production Calendar",
+    code: "calendar.view",
+    module: "calendar",
+    action: "view",
+  },
+  {
+    name: "Create Calendar Schedule",
+    code: "calendar.create",
+    module: "calendar",
+    action: "create",
+  },
+  {
+    name: "Update Calendar Schedule",
+    code: "calendar.update",
+    module: "calendar",
+    action: "update",
+  },
+
+  // Kanban permissions
+  {
+    name: "View Kanban Board",
+    code: "kanban.view",
+    module: "kanban",
+    action: "view",
+  },
+  {
+    name: "Create Kanban Card",
+    code: "kanban.create",
+    module: "kanban",
+    action: "create",
+  },
+  {
+    name: "Update Kanban Card",
+    code: "kanban.update",
+    module: "kanban",
+    action: "update",
+  },
 ];
 
 export async function seedPermissionsRolesUsers(prisma: PrismaClient) {
@@ -342,6 +422,18 @@ export async function seedPermissionsRolesUsers(prisma: PrismaClient) {
 
   // 3. Seed Staff Role
   const staffPermCodes = [
+    "dashboard.view",
+    "dashboard.create",
+    "dashboard.update",
+    "chat.view",
+    "chat.create",
+    "chat.update",
+    "calendar.view",
+    "calendar.create",
+    "calendar.update",
+    "kanban.view",
+    "kanban.create",
+    "kanban.update",
     "customer.view",
     "customer.create",
     "customer.update",
