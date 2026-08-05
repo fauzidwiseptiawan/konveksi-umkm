@@ -19,7 +19,7 @@ Penggunaan **Sheet** direkomendasikan untuk formulir entri data, detail entitas,
 2. **Pengalaman Pengguna Seluler (Mobile UX)**:
    - Pada layar HP/tablet, `Sheet` terasa seperti aplikasi native yang meluncur mulus dari samping (`side="right"`) atau bawah (`side="bottom"`).
 3. **Pemisahan Layout Vertikal Proporsional (Fixed Header - Scroll Body - Fixed Footer)**:
-   - Header (Judul & Deskripsi) dan Footer (Tombol Batal & Simpan) tetap *fixed* (selalu terlihat).
+   - Header (Judul & Deskripsi) dan Footer (Tombol Batal & Simpan) tetap _fixed_ (selalu terlihat).
    - Area isi form (`form content`) dapat di-scroll secara independen tanpa memicu scrollbar utama pada seluruh halaman web.
 
 ---
@@ -69,7 +69,7 @@ export function FeatureSheet({ open, onOpenChange }: FeatureSheetProps) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="w-full sm:max-w-lg md:max-w-xl flex flex-col h-full p-0 gap-0 sm:max-w-md lg:max-w-xl"
+        className="w-full sm:max-w-lg md:max-w-xl flex flex-col h-full p-0 gap-0 lg:max-w-xl"
       >
         {/* ZONA 1: FIXED HEADER */}
         <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
@@ -95,9 +95,7 @@ export function FeatureSheet({ open, onOpenChange }: FeatureSheetProps) {
           >
             Batal
           </Button>
-          <Button type="submit">
-            Simpan Perubahan
-          </Button>
+          <Button type="submit">Simpan Perubahan</Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -111,12 +109,12 @@ export function FeatureSheet({ open, onOpenChange }: FeatureSheetProps) {
 
 Sesuaikan `className` pada `SheetContent` dengan kompleksitas konten yang ditampilkan:
 
-| Tipe Form / Konten | Kelas Responsif `SheetContent` | Deskripsi Ukuran |
-| :--- | :--- | :--- |
-| **Simple Form / Filter** (1 Kolom) | `w-full sm:max-w-md` | Lebar standar 448px di desktop, full di mobile. |
-| **Standard Form** (Form User, Product, Role) | `w-full sm:max-w-lg md:max-w-xl` | Lebar 576px - 672px di desktop, nyaman untuk form 2 kolom. |
-| **Complex Form** (Master Bahan Baku, Pesanan, POS) | `w-full sm:max-w-xl lg:max-w-2xl` | Lebar hingga 672px - 768px di desktop. |
-| **Full Detail Preview** (Invoice / PDF Viewer) | `w-full sm:max-w-2xl lg:max-w-4xl` | Panel luas di desktop untuk pratinjau dokumen. |
+| Tipe Form / Konten                                 | Kelas Responsif `SheetContent`     | Deskripsi Ukuran                                           |
+| :------------------------------------------------- | :--------------------------------- | :--------------------------------------------------------- |
+| **Simple Form / Filter** (1 Kolom)                 | `w-full sm:max-w-md`               | Lebar standar 448px di desktop, full di mobile.            |
+| **Standard Form** (Form User, Product, Role)       | `w-full sm:max-w-lg md:max-w-xl`   | Lebar 576px - 672px di desktop, nyaman untuk form 2 kolom. |
+| **Complex Form** (Master Bahan Baku, Pesanan, POS) | `w-full sm:max-w-xl lg:max-w-2xl`  | Lebar hingga 672px - 768px di desktop.                     |
+| **Full Detail Preview** (Invoice / PDF Viewer)     | `w-full sm:max-w-2xl lg:max-w-4xl` | Panel luas di desktop untuk pratinjau dokumen.             |
 
 ---
 
@@ -125,7 +123,9 @@ Sesuaikan `className` pada `SheetContent` dengan kompleksitas konten yang ditamp
 Saat mengubah komponen `Dialog` menjadi `Sheet`, ikuti langkah-langkah berikut:
 
 ### Langkah 1: Ubah Import Component
+
 **Sebelum (Dialog):**
+
 ```tsx
 import {
   Dialog,
@@ -138,6 +138,7 @@ import {
 ```
 
 **Sesudah (Sheet):**
+
 ```tsx
 import {
   Sheet,
@@ -150,12 +151,19 @@ import {
 ```
 
 ### Langkah 2: Bungkus Form di Luar atau Di Dalam Flex Container
+
 Jika menggunakan `react-hook-form` dengan handler `handleSubmit(onSubmit)`, pastikan `<form>` membungkus Flexbox vertical agar tombol di `SheetFooter` dapat bertipe `type="submit"` secara alami.
 
 ```tsx
 <Sheet open={open} onOpenChange={onOpenChange}>
-  <SheetContent side="right" className="w-full sm:max-w-lg md:max-w-xl flex flex-col h-full p-0 gap-0">
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col h-full w-full">
+  <SheetContent
+    side="right"
+    className="w-full sm:max-w-lg md:max-w-xl flex flex-col h-full p-0 gap-0"
+  >
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col h-full w-full"
+    >
       {/* Header */}
       <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
         <SheetTitle>{isEditing ? "Edit Data" : "Tambah Data Baru"}</SheetTitle>
@@ -163,13 +171,15 @@ Jika menggunakan `react-hook-form` dengan handler `handleSubmit(onSubmit)`, past
       </SheetHeader>
 
       {/* Body Area (Scrollable) */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {/* Inputs */}
-      </div>
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">{/* Inputs */}</div>
 
       {/* Footer (Fixed) */}
       <SheetFooter className="p-6 pt-4 border-t border-border bg-background shrink-0 flex-col-reverse sm:flex-row gap-2 justify-end">
-        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => onOpenChange(false)}
+        >
           Batal
         </Button>
         <Button type="submit" disabled={isPending}>

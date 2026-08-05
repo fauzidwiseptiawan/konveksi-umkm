@@ -1,13 +1,10 @@
 "use client";
 
-import { use, useState } from "react";
 import { format } from "date-fns";
 import { id as localeID } from "date-fns/locale";
 import {
   CheckCircle2,
   Clock,
-  ExternalLink,
-  Layers,
   Loader2,
   MessageSquare,
   Package,
@@ -16,13 +13,14 @@ import {
   ShieldCheck,
   Shirt,
   Sparkles,
-  User,
+  User
 } from "lucide-react";
+import { use, useState } from "react";
 import { toast } from "sonner";
 
+import { AppImage } from "@/components/ui/app-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AppImage } from "@/components/ui/app-image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Sheet,
@@ -55,7 +53,9 @@ function formatDate(dateStr?: string | null): string {
   }
 }
 
-export default function CustomerReviewPage({ params }: CustomerReviewPageProps) {
+export default function CustomerReviewPage({
+  params,
+}: CustomerReviewPageProps) {
   const { token } = use(params);
 
   const { data: design, isLoading, isError, error } = useDesignPublic(token);
@@ -75,8 +75,12 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
           <Palette className="size-7" />
         </div>
         <Loader2 className="size-6 animate-spin text-primary mb-2" />
-        <h2 className="font-bold text-lg text-foreground">Memuat Pratinjau Desain...</h2>
-        <p className="text-xs text-muted-foreground mt-1">Mengambil berkas artwork &amp; spesifikasi pesanan Anda.</p>
+        <h2 className="font-bold text-lg text-foreground">
+          Memuat Pratinjau Desain...
+        </h2>
+        <p className="text-xs text-muted-foreground mt-1">
+          Mengambil berkas artwork &amp; spesifikasi pesanan Anda.
+        </p>
       </div>
     );
   }
@@ -87,7 +91,9 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
         <div className="flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive mb-4">
           <Sparkles className="size-7" />
         </div>
-        <h2 className="font-bold text-xl text-foreground">Link Review Tidak Ditemukan</h2>
+        <h2 className="font-bold text-xl text-foreground">
+          Link Review Tidak Ditemukan
+        </h2>
         <p className="text-xs text-muted-foreground max-w-md mt-1 mb-6">
           {error instanceof ApiClientError
             ? error.message
@@ -99,7 +105,11 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
 
   const revisions = design.revisions || [];
   const currentRevision = revisions[activeRevisionIndex] || revisions[0];
-  const mockupUrl = currentRevision?.filePngUrl || currentRevision?.fileUrl || currentRevision?.mockupUrl || null;
+  const mockupUrl =
+    currentRevision?.filePngUrl ||
+    currentRevision?.fileUrl ||
+    currentRevision?.mockupUrl ||
+    null;
   const isApproved = design.status === "APPROVED";
   const isRevisionRequested = design.status === "REVISION_REQUESTED";
 
@@ -119,7 +129,7 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
             toast.error("Terjadi kesalahan saat menyetujui desain.");
           }
         },
-      }
+      },
     );
   };
 
@@ -133,7 +143,9 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
       { token, notes: revisionNotes },
       {
         onSuccess: () => {
-          toast.success("Catatan revisi berhasil dikirim ke tim desainer kami.");
+          toast.success(
+            "Catatan revisi berhasil dikirim ke tim desainer kami.",
+          );
           setRevisionDialogOpen(false);
           setRevisionNotes("");
         },
@@ -144,7 +156,7 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
             toast.error("Terjadi kesalahan saat mengirim catatan revisi.");
           }
         },
-      }
+      },
     );
   };
 
@@ -190,8 +202,13 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
           <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-900 dark:text-emerald-300 flex items-center gap-3 shadow-xs">
             <ShieldCheck className="size-6 text-emerald-600 shrink-0" />
             <div className="text-xs">
-              <p className="font-bold text-sm">Desain Ini Telah Disetujui (ACC)</p>
-              <p className="opacity-90">Pesanan Anda telah dijadwalkan untuk proses cetak sablon &amp; pembuatan bahan di pabrik konveksi.</p>
+              <p className="font-bold text-sm">
+                Desain Ini Telah Disetujui (ACC)
+              </p>
+              <p className="opacity-90">
+                Pesanan Anda telah dijadwalkan untuk proses cetak sablon &amp;
+                pembuatan bahan di pabrik konveksi.
+              </p>
             </div>
           </div>
         )}
@@ -201,7 +218,10 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
             <RotateCcw className="size-6 text-rose-600 shrink-0" />
             <div className="text-xs">
               <p className="font-bold text-sm">Catatan Revisi Terkirim</p>
-              <p className="opacity-90">Tim desainer kami sedang memproses permintaan revisi Anda. Anda akan menerima pembaruan berkas segera.</p>
+              <p className="opacity-90">
+                Tim desainer kami sedang memproses permintaan revisi Anda. Anda
+                akan menerima pembaruan berkas segera.
+              </p>
             </div>
           </div>
         )}
@@ -214,7 +234,11 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                 <div className="flex items-center gap-2">
                   <Shirt className="size-4 text-primary" />
                   <CardTitle className="text-xs font-bold uppercase tracking-wider">
-                    Pratinjau Mockup Pakaian (Versi #{currentRevision?.versionNumber ?? currentRevision?.revisionNumber ?? 1})
+                    Pratinjau Mockup Pakaian (Versi #
+                    {currentRevision?.versionNumber ??
+                      currentRevision?.revisionNumber ??
+                      1}
+                    )
                   </CardTitle>
                 </div>
                 {revisions.length > 1 && (
@@ -224,7 +248,7 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                 )}
               </CardHeader>
 
-              <CardContent className="p-6 flex flex-col items-center justify-center min-h-[380px] sm:min-h-[460px] bg-neutral-950/5 dark:bg-neutral-950/40 relative">
+              <CardContent className="p-6 flex flex-col items-center justify-center min-h-95 sm:min-h-[460px] bg-neutral-950/5 dark:bg-neutral-950/40 relative">
                 <AppImage
                   src={mockupUrl}
                   alt={design.title || "Pratinjau Mockup"}
@@ -237,7 +261,9 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
               {/* Version History Selector Tabs */}
               {revisions.length > 1 && (
                 <div className="border-t bg-muted/20 p-3 flex items-center gap-2 overflow-x-auto">
-                  <span className="text-[11px] font-semibold text-muted-foreground shrink-0 px-2">Riwayat Versi:</span>
+                  <span className="text-[11px] font-semibold text-muted-foreground shrink-0 px-2">
+                    Riwayat Versi:
+                  </span>
                   {revisions.map((rev, idx) => (
                     <button
                       key={rev.id}
@@ -249,7 +275,8 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                           : "bg-background border text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      Versi #{rev.versionNumber ?? rev.revisionNumber ?? idx + 1}
+                      Versi #
+                      {rev.versionNumber ?? rev.revisionNumber ?? idx + 1}
                     </button>
                   ))}
                 </div>
@@ -270,13 +297,17 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
               <CardContent className="p-5 text-xs space-y-4">
                 <div className="flex items-center justify-between border-b pb-3">
                   <div>
-                    <span className="text-[11px] text-muted-foreground block">Nomor SPK Pesanan:</span>
+                    <span className="text-[11px] text-muted-foreground block">
+                      Nomor SPK Pesanan:
+                    </span>
                     <span className="font-mono font-bold text-sm text-foreground">
                       {design.order?.orderNumber || "ORD-SPEC"}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[11px] text-muted-foreground block">Pelanggan:</span>
+                    <span className="text-[11px] text-muted-foreground block">
+                      Pelanggan:
+                    </span>
                     <span className="font-bold text-foreground flex items-center gap-1">
                       <User className="size-3 text-primary" />
                       {design.order?.customer?.name || "Pelanggan General"}
@@ -291,27 +322,40 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <span className="text-muted-foreground block text-[10px]">Teknik Sablon:</span>
+                      <span className="text-muted-foreground block text-[10px]">
+                        Teknik Sablon:
+                      </span>
                       <span className="font-semibold text-foreground">
-                        {design.order?.sablonTechnique || "Plastisol Premium / DTF"}
+                        {design.order?.sablonTechnique ||
+                          "Plastisol Premium / DTF"}
                       </span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block text-[10px]">Jumlah Warna:</span>
+                      <span className="text-muted-foreground block text-[10px]">
+                        Jumlah Warna:
+                      </span>
                       <span className="font-semibold text-foreground">
-                        {design.order?.colorCount ? `${design.order.colorCount} Warna` : "Full Color"}
+                        {design.order?.colorCount
+                          ? `${design.order.colorCount} Warna`
+                          : "Full Color"}
                       </span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block text-[10px]">Estimasi Produksi:</span>
+                      <span className="text-muted-foreground block text-[10px]">
+                        Estimasi Produksi:
+                      </span>
                       <span className="font-semibold text-foreground">
-                        {design.order?.estimatedProductionTime || "7 - 14 Hari Kerja"}
+                        {design.order?.estimatedProductionTime ||
+                          "7 - 14 Hari Kerja"}
                       </span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block text-[10px]">Standar Bahan:</span>
+                      <span className="text-muted-foreground block text-[10px]">
+                        Standar Bahan:
+                      </span>
                       <span className="font-semibold text-foreground">
-                        {design.order?.materialStandard || "Cotton Combed 30s Premium"}
+                        {design.order?.materialStandard ||
+                          "Cotton Combed 30s Premium"}
                       </span>
                     </div>
                   </div>
@@ -320,8 +364,12 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                 {/* Notes from Designer */}
                 {currentRevision?.notes && (
                   <div className="rounded-xl border bg-amber-500/10 border-amber-500/20 p-3 text-amber-900 dark:text-amber-200">
-                    <p className="font-bold text-[10px] uppercase tracking-wider mb-1">Catatan Desainer:</p>
-                    <p className="text-xs leading-relaxed">{currentRevision.notes}</p>
+                    <p className="font-bold text-[10px] uppercase tracking-wider mb-1">
+                      Catatan Desainer:
+                    </p>
+                    <p className="text-xs leading-relaxed">
+                      {currentRevision.notes}
+                    </p>
                   </div>
                 )}
               </CardContent>
@@ -338,7 +386,8 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                 </CardHeader>
                 <CardContent className="p-5 text-xs space-y-3.5">
                   <p className="text-muted-foreground leading-relaxed">
-                    Harap periksa posisi logo, detail warna, dan tata letak sablon dengan seksama sebelum menyetujui.
+                    Harap periksa posisi logo, detail warna, dan tata letak
+                    sablon dengan seksama sebelum menyetujui.
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -368,8 +417,12 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
 
       {/* 3. FOOTER */}
       <footer className="border-t bg-background py-6 px-4 text-center text-xs text-muted-foreground mt-auto">
-        <p className="font-semibold text-foreground">ERP Konveksi Studio Indonesia</p>
-        <p className="mt-1">Sistem Manajemen Produksi &amp; Persetujuan Desain Terpadu.</p>
+        <p className="font-semibold text-foreground">
+          ERP Konveksi Studio Indonesia
+        </p>
+        <p className="mt-1">
+          Sistem Manajemen Produksi &amp; Persetujuan Desain Terpadu.
+        </p>
       </footer>
 
       {/* MODAL APPROVAL CONFIRMATION */}
@@ -385,7 +438,8 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                 Setujui Desain untuk Produksi
               </SheetTitle>
               <SheetDescription className="text-xs">
-                Dengan menyetujui desain ini, Anda mengonfirmasi bahwa posisi sablon, warna, dan tata letak sudah sesuai untuk dicetak.
+                Dengan menyetujui desain ini, Anda mengonfirmasi bahwa posisi
+                sablon, warna, dan tata letak sudah sesuai untuk dicetak.
               </SheetDescription>
             </SheetHeader>
 
@@ -413,7 +467,11 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                 onClick={handleApproveSubmit}
                 className="h-9 rounded-xl text-xs font-semibold px-4 gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
               >
-                {approveMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
+                {approveMutation.isPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="size-4" />
+                )}
                 Ya, Saya Setuju (ACC)
               </Button>
             </SheetFooter>
@@ -434,7 +492,8 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                 Tuliskan Catatan Revisi Desain
               </SheetTitle>
               <SheetDescription className="text-xs">
-                Jelaskan bagian desain yang perlu diubah oleh tim desainer kami secara detail.
+                Jelaskan bagian desain yang perlu diubah oleh tim desainer kami
+                secara detail.
               </SheetDescription>
             </SheetHeader>
 
@@ -462,7 +521,11 @@ export default function CustomerReviewPage({ params }: CustomerReviewPageProps) 
                 onClick={handleRevisionSubmit}
                 className="rounded-xl text-xs font-semibold h-9 px-4 gap-2 bg-rose-600 hover:bg-rose-700 text-white"
               >
-                {revisionMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
+                {revisionMutation.isPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <RotateCcw className="size-4" />
+                )}
                 Kirim Permintaan Revisi
               </Button>
             </SheetFooter>
