@@ -62,7 +62,7 @@ export function DesignActions({
       toast.error("Link review publik belum tersedia.");
       return;
     }
-    const publicUrl = `${window.location.origin}/designs/public/${design.publicToken}`;
+    const publicUrl = `${window.location.origin}/customer/designs/${design.publicToken}`;
     navigator.clipboard.writeText(publicUrl);
     toast.success("Link review pelanggan berhasil disalin ke clipboard!");
   };

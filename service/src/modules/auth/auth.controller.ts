@@ -15,6 +15,7 @@ import {
   FileTypeValidator,
   Query,
   BadRequestException,
+  UseGuards,
 } from "@nestjs/common";
 import { Request, Response, CookieOptions } from "express";
 import { ApiTags } from "@nestjs/swagger";
@@ -24,6 +25,8 @@ import { ConfigService } from "@nestjs/config";
 import { AuthService } from "./auth.service";
 import { Public } from "../../common/decorators/public.decorator";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { CustomerAuthGuard } from "../../common/guards/customer-auth.guard";
+import { CurrentCustomer } from "../../common/decorators/current-customer.decorator";
 
 import { RegisterDto } from "./dto/register.schema";
 import { LoginDto } from "./dto/login.schema";
@@ -46,6 +49,22 @@ import {
   ApiChangePassword,
   ApiGetProfile,
   ApiUpdateProfile,
+  ApiStaffInvite,
+  ApiStaffSetPassword,
+  ApiStaffLogin,
+  ApiStaffForgotPassword,
+  ApiStaffResetPassword,
+  ApiStaffChangePassword,
+  ApiStaffGetProfile,
+  ApiCustomerRegister,
+  ApiCustomerVerifyEmail,
+  ApiCustomerLogin,
+  ApiCustomerRefresh,
+  ApiCustomerLogout,
+  ApiCustomerForgotPassword,
+  ApiCustomerResetPassword,
+  ApiCustomerChangePassword,
+  ApiCustomerGetProfile,
 } from "./auth.swagger";
 
 const getCookieOptions = (): CookieOptions => ({
@@ -56,7 +75,7 @@ const getCookieOptions = (): CookieOptions => ({
   maxAge: 7 * 24 * 60 * 60 * 1000,
 });
 
-@ApiTags("Authentication")
+@ApiTags("Authentication - Staff")
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -222,5 +241,187 @@ export class AuthController {
     file?: Express.Multer.File,
   ) {
     return this.authService.updateProfile(userId, dto, file);
+  }
+
+  // --- Staff Auth Endpoints ---
+
+  @ApiTags("Authentication - Staff")
+  @Post("staff/invite")
+  @HttpCode(HttpStatus.CREATED)
+  @ApiStaffInvite()
+  async inviteStaff(
+    @CurrentUser("userId") adminId: string,
+    @Body() body: { name: string; email: string; roleId?: string },
+  ) {
+    return this.authService.inviteStaff(body, adminId);
+  }
+
+  @ApiTags("Authentication - Staff")
+  @Public()
+  @Post("staff/set-password")
+  @HttpCode(HttpStatus.OK)
+  @ApiStaffSetPassword()
+  async setPasswordStaff(@Body() body: { token: string; newPassword: string }) {
+    return this.authService.setPasswordStaff(body);
+  }
+
+  @ApiTags("Authentication - Staff")
+  @Public()
+  @Post("staff/login")
+  @HttpCode(HttpStatus.OK)
+  @ApiStaffLogin()
+  async staffLogin(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.login(dto, res);
+  }
+
+  @ApiTags("Authentication - Staff")
+  @Public()
+  @Post("staff/forgot-password")
+  @HttpCode(HttpStatus.OK)
+  @ApiStaffForgotPassword()
+  async staffForgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto);
+  }
+
+  @ApiTags("Authentication - Staff")
+  @Public()
+  @Post("staff/reset-password")
+  @HttpCode(HttpStatus.OK)
+  @ApiStaffResetPassword()
+  async staffResetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto);
+  }
+
+  @ApiTags("Authentication - Staff")
+  @Post("staff/change-password")
+  @HttpCode(HttpStatus.OK)
+  @ApiStaffChangePassword()
+  async staffChangePassword(
+    @CurrentUser("userId") userId: string,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    return this.authService.changePassword(userId, dto);
+  }
+
+  @ApiTags("Authentication - Staff")
+  @Get("staff/me")
+  @HttpCode(HttpStatus.OK)
+  @ApiStaffGetProfile()
+  async staffMe(@CurrentUser("userId") userId: string) {
+    return this.authService.getProfile(userId);
+  }
+
+  // --- Customer Auth Endpoints ---
+
+  @ApiTags("Authentication - Customer")
+  @Public()
+  @Post("customer/register")
+  @HttpCode(HttpStatus.CREATED)
+  @ApiCustomerRegister()
+  async customerRegister(@Body() body: { name: string; email: string; password: string; phone?: string }) {
+    return this.authService.customerRegister(body);
+  }
+
+  @ApiTags("Authentication - Customer")
+  @Public()
+  @Post("customer/verify-email")
+  @HttpCode(HttpStatus.OK)
+  @ApiCustomerVerifyEmail()
+  async customerVerifyEmail(@Body() body: { token: string }) {
+    return this.authService.customerVerifyEmail(body);
+  }
+
+  @ApiTags("Authentication - Customer")
+  @Public()
+  @Post("customer/login")
+  @HttpCode(HttpStatus.OK)
+  @ApiCustomerLogin()
+  async customerLogin(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.authService.customerLogin(dto);
+
+    res.cookie("customer_refreshToken", result.refreshTokenPlain, getCookieOptions());
+
+    return {
+      accessToken: result.accessToken,
+      customer: result.customer,
+    };
+  }
+
+  @ApiTags("Authentication - Customer")
+  @Public()
+  @Post("customer/refresh")
+  @HttpCode(HttpStatus.OK)
+  @ApiCustomerRefresh()
+  async customerRefresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const refreshToken = req.cookies?.customer_refreshToken;
+    const result = await this.authService.customerRefresh(refreshToken);
+
+    res.cookie("customer_refreshToken", result.newRefreshTokenPlain, getCookieOptions());
+
+    return {
+      accessToken: result.accessToken,
+    };
+  }
+
+  @ApiTags("Authentication - Customer")
+  @Public()
+  @Post("customer/logout")
+  @HttpCode(HttpStatus.OK)
+  @ApiCustomerLogout()
+  async customerLogout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const refreshToken = req.cookies?.customer_refreshToken;
+    const result = await this.authService.customerLogout(refreshToken);
+
+    res.clearCookie("customer_refreshToken", { path: "/" });
+
+    return result;
+  }
+
+  @ApiTags("Authentication - Customer")
+  @Public()
+  @Post("customer/forgot-password")
+  @HttpCode(HttpStatus.OK)
+  @ApiCustomerForgotPassword()
+  async customerForgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.customerForgotPassword(dto);
+  }
+
+  @ApiTags("Authentication - Customer")
+  @Public()
+  @Post("customer/reset-password")
+  @HttpCode(HttpStatus.OK)
+  @ApiCustomerResetPassword()
+  async customerResetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.customerResetPassword(dto);
+  }
+
+  @ApiTags("Authentication - Customer")
+  @UseGuards(CustomerAuthGuard)
+  @Post("customer/change-password")
+  @HttpCode(HttpStatus.OK)
+  @ApiCustomerChangePassword()
+  async customerChangePassword(
+    @CurrentCustomer("customerId") customerId: string,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    return this.authService.customerChangePassword(customerId, dto);
+  }
+
+  @ApiTags("Authentication - Customer")
+  @UseGuards(CustomerAuthGuard)
+  @Get("customer/me")
+  @HttpCode(HttpStatus.OK)
+  @ApiCustomerGetProfile()
+  async customerMe(@CurrentCustomer("customerId") customerId: string) {
+    return this.authService.customerMe(customerId);
   }
 }

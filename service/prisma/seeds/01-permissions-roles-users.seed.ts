@@ -348,6 +348,36 @@ const INITIAL_PERMISSIONS = [
     module: "chat",
     action: "update",
   },
+  {
+    name: "Handle Customer Chat",
+    code: "chat.handle",
+    module: "chat",
+    action: "handle",
+  },
+  {
+    name: "View All Customer Chats",
+    code: "chat.view_all",
+    module: "chat",
+    action: "view_all",
+  },
+  {
+    name: "Reassign Customer Chat",
+    code: "chat.reassign",
+    module: "chat",
+    action: "reassign",
+  },
+  {
+    name: "Close Customer Chat",
+    code: "chat.close",
+    module: "chat",
+    action: "close",
+  },
+  {
+    name: "Forward Chat Context",
+    code: "chat.forward",
+    module: "chat",
+    action: "forward",
+  },
 
   // Calendar permissions
   {

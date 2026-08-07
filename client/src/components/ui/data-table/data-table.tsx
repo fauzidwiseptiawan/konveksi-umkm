@@ -1,10 +1,12 @@
-"use client";
-
+import React, { useState } from "react";
 import {
   type ColumnDef,
+  type ExpandedState,
+  type Row,
   type SortingState,
   flexRender,
   getCoreRowModel,
+  getExpandedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
 import { AlertCircle, Inbox, RefreshCw } from "lucide-react";
@@ -63,6 +65,9 @@ export interface DataTableProps<TData, TValue> {
   onViewModeChange?: (mode: "table" | "grid") => void;
   renderGridItem?: (item: TData, index: number) => React.ReactNode;
 
+  // Row Expansion Sub-Component
+  renderSubComponent?: (props: { row: Row<TData> }) => React.ReactNode;
+
   // Custom empty/error text
   emptyMessage?: string;
   emptyTitle?: string;
@@ -100,6 +105,8 @@ export function DataTable<TData, TValue>({
   onViewModeChange,
   renderGridItem,
 
+  renderSubComponent,
+
   emptyTitle = "Belum Ada Data",
   emptyMessage = "Tidak ada data yang ditemukan sesuai dengan kriteria filter saat ini.",
   className,
@@ -109,15 +116,22 @@ export function DataTable<TData, TValue>({
     ? [{ id: sort, desc: order === "desc" }]
     : [];
 
+  const [expanded, setExpanded] = useState<ExpandedState>({});
+
   const table = useReactTable({
     data,
     columns,
     state: {
       sorting: sortingState,
+      expanded,
     },
+    onExpandedChange: setExpanded,
+    getRowCanExpand: () => Boolean(renderSubComponent),
+    getRowId: (row: any, index: number) => row?.id || String(index),
     manualSorting: true,
     manualPagination: true,
     getCoreRowModel: getCoreRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
   });
 
   const showSkeleton = propShowSkeleton ?? (isLoading || isFetching);
@@ -173,16 +187,29 @@ export function DataTable<TData, TValue>({
     }
 
     return table.getRowModel().rows.map((row) => (
-      <TableRow
-        key={row.id}
-        className="transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted border-b border-border/30"
-      >
-        {row.getVisibleCells().map((cell) => (
-          <TableCell key={cell.id}>
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-          </TableCell>
-        ))}
-      </TableRow>
+      <React.Fragment key={row.id}>
+        <TableRow
+          className={cn(
+            "transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted border-b border-border/30",
+            row.getIsExpanded() && "bg-muted/30 border-b-0",
+          )}
+        >
+          {row.getVisibleCells().map((cell) => (
+            <TableCell key={cell.id}>
+              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            </TableCell>
+          ))}
+        </TableRow>
+        {row.getIsExpanded() && renderSubComponent && (
+          <TableRow className="bg-muted/20 border-b border-border/40 hover:bg-muted/20">
+            <TableCell colSpan={row.getVisibleCells().length} className="p-0">
+              <div className="p-4 sm:p-5 border-t border-b border-border/40 bg-card/70 backdrop-blur-sm animate-in fade-in-0 slide-in-from-top-1 duration-200">
+                {renderSubComponent({ row })}
+              </div>
+            </TableCell>
+          </TableRow>
+        )}
+      </React.Fragment>
     ));
   };
 
@@ -282,6 +309,7 @@ export function DataTable<TData, TValue>({
           limit={limit}
           onPageChange={onPageChange}
           onLimitChange={onLimitChange}
+          itemCount={data.length}
         />
       )}
     </div>

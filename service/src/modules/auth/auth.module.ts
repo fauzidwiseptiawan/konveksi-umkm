@@ -9,6 +9,7 @@ import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { AuthRepository } from "./auth.repository";
 import { JwtStrategy } from "./strategies/jwt.strategy";
+import { CustomerJwtStrategy } from "./strategies/customer-jwt.strategy";
 
 @Module({
   imports: [
@@ -28,7 +29,7 @@ import { JwtStrategy } from "./strategies/jwt.strategy";
     MailModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthRepository, JwtStrategy],
-  exports: [AuthService, JwtStrategy, PassportModule],
+  providers: [AuthService, AuthRepository, JwtStrategy, CustomerJwtStrategy],
+  exports: [AuthService, JwtStrategy, CustomerJwtStrategy, PassportModule],
 })
 export class AuthModule {}

@@ -10,13 +10,17 @@ import {
   SkipForward,
   User,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  ComboboxSelect,
+  type ComboboxOption,
+} from "@/components/ui/combobox-select";
 import {
   Field,
   FieldError,
@@ -77,6 +81,15 @@ export function ProductionLogSheet({
   const updateMutation = useUpdateProductionLog();
   const { data: usersData } = useUsers({ limit: 100 });
   const staffList = usersData?.data ?? [];
+
+  const staffOptions: ComboboxOption[] = useMemo(() => {
+    return staffList.map((user) => ({
+      value: user.id,
+      label: user.name,
+      sublabel: user.email,
+      searchValue: `${user.name} ${user.email}`,
+    }));
+  }, [staffList]);
 
   const isPending = updateMutation.isPending;
 
@@ -247,24 +260,15 @@ export function ProductionLogSheet({
                       <User className="size-3.5 text-muted-foreground" />{" "}
                       Operator / Staff Bertanggung Jawab
                     </FieldLabel>
-                    <Select
+                    <ComboboxSelect
+                      options={staffOptions}
+                      value={field.value || ""}
                       onValueChange={field.onChange}
-                      value={field.value || undefined}
-                    >
-                      <SelectTrigger
-                        id="prod-log-staff"
-                        className="text-xs rounded-xl"
-                      >
-                        <SelectValue placeholder="Pilih operator pabrik (opsional)" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {staffList.map((user) => (
-                          <SelectItem key={user.id} value={user.id}>
-                            {user.name} ({user.email})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      placeholder="Pilih operator pabrik (opsional)..."
+                      searchPlaceholder="Cari nama atau email operator..."
+                      emptyText="Operator tidak ditemukan."
+                      triggerClassName="h-10 rounded-xl text-xs"
+                    />
                   </Field>
                 )}
               />

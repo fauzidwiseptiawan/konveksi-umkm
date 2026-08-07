@@ -167,7 +167,7 @@ export default function InvoiceDetailPage({ params }: InvoiceDetailPageProps) {
 
   const handleCopyPublicDesignLink = () => {
     if (design?.publicToken) {
-      const url = `${window.location.origin}/designs/public/${design.publicToken}`;
+      const url = `${window.location.origin}/customer/designs/${design.publicToken}`;
       navigator.clipboard.writeText(url);
       toast.success("Link pratinjau desain publik disalin ke clipboard!");
     } else {

@@ -24,6 +24,8 @@ import { PaymentsModule } from "./modules/master/payments/payments.module";
 import { ReportsModule } from "./modules/reports/reports.module";
 import { RolesModule } from "./modules/roles/roles.module";
 import { SystemSettingsModule } from "./modules/system-settings/system-settings.module";
+import { MeModule } from "./modules/me/me.module";
+import { ChatModule } from "./modules/chat/chat.module";
 import { JwtAuthGuard } from "./modules/auth/guards/jwt-auth.guard";
 import { AppController } from "./app.controller";
 
@@ -50,6 +52,8 @@ import { AppController } from "./app.controller";
     ProductionLogsModule,
     PaymentsModule,
     ReportsModule,
+    MeModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,4 +1,5 @@
 import {
+  ArrowUpDown,
   Boxes,
   Calendar,
   CheckSquare,
@@ -116,6 +117,13 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/raw-materials",
         icon: Boxes,
         permission: "raw-material.view",
+      },
+      {
+        id: "stock-movements",
+        title: "Mutasi & Histori Stok",
+        url: "/dashboard/stock-movements",
+        icon: ArrowUpDown,
+        permission: "stock-movement.view",
       },
       {
         id: "designs",

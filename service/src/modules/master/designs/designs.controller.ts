@@ -63,6 +63,7 @@ export class DesignsController {
     return this.service.findAll(query);
   }
 
+  @ApiTags("Customer Dashboard")
   @Get("public/:token")
   @Public()
   @ApiGetDesignByPublicToken()
@@ -164,6 +165,7 @@ export class DesignsController {
     return this.service.changeStatus(id, dto);
   }
 
+  @ApiTags("Customer Dashboard")
   @Post("public/:token/approve")
   @Public()
   @ApiApproveDesignPublic()
@@ -174,6 +176,7 @@ export class DesignsController {
     return this.service.approveViaToken(token, dto.notes);
   }
 
+  @ApiTags("Customer Dashboard")
   @Post("public/:token/revision")
   @Public()
   @ApiRequestRevisionPublic()

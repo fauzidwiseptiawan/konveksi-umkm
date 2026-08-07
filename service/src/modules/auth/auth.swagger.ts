@@ -132,3 +132,128 @@ export function ApiUpdateProfile() {
     }),
   );
 }
+
+// ============================================================
+// Staff Authentication Swagger Decorators
+// ============================================================
+
+export function ApiStaffInvite() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({ summary: "Undang anggota staff/admin baru ke sistem" }),
+    ApiResponse({ status: 201, description: "Undangan staff berhasil dibuat & email aktivasi dikirim" }),
+  );
+}
+
+export function ApiStaffSetPassword() {
+  return applyDecorators(
+    ApiOperation({ summary: "Setel kata sandi awal akun staff dari link aktivasi email" }),
+    ApiResponse({ status: 200, description: "Kata sandi staff berhasil disetel" }),
+  );
+}
+
+export function ApiStaffLogin() {
+  return applyDecorators(
+    ApiOperation({ summary: "Login khusus akun Staff / Admin Konveksi" }),
+    ApiResponse({ status: 200, description: "Login staff berhasil, mengembalikan token & cookie" }),
+  );
+}
+
+export function ApiStaffForgotPassword() {
+  return applyDecorators(
+    ApiOperation({ summary: "Minta link reset password untuk akun Staff" }),
+    ApiResponse({ status: 200, description: "Link reset password dikirim via email staff" }),
+  );
+}
+
+export function ApiStaffResetPassword() {
+  return applyDecorators(
+    ApiOperation({ summary: "Reset password akun Staff dengan token" }),
+    ApiResponse({ status: 200, description: "Password staff berhasil diperbarui" }),
+  );
+}
+
+export function ApiStaffChangePassword() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({ summary: "Ubah kata sandi akun Staff yang sedang login" }),
+    ApiResponse({ status: 200, description: "Password staff berhasil diubah" }),
+  );
+}
+
+export function ApiStaffGetProfile() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({ summary: "Dapatkan profil & hak akses wewenang Staff yang sedang login" }),
+    ApiResponse({ status: 200, description: "Profil staff berhasil diambil" }),
+  );
+}
+
+// ============================================================
+// Customer Authentication Swagger Decorators
+// ============================================================
+
+export function ApiCustomerRegister() {
+  return applyDecorators(
+    ApiOperation({ summary: "Registrasi akun Pelanggan / Customer baru" }),
+    ApiResponse({ status: 201, description: "Registrasi customer berhasil, email verifikasi dikirim" }),
+  );
+}
+
+export function ApiCustomerVerifyEmail() {
+  return applyDecorators(
+    ApiOperation({ summary: "Verifikasi email akun Customer menggunakan token" }),
+    ApiResponse({ status: 200, description: "Email customer berhasil diverifikasi" }),
+  );
+}
+
+export function ApiCustomerLogin() {
+  return applyDecorators(
+    ApiOperation({ summary: "Login akun Pelanggan / Customer" }),
+    ApiResponse({ status: 200, description: "Login customer berhasil, mengembalikan access token & set cookie customer_refreshToken" }),
+  );
+}
+
+export function ApiCustomerRefresh() {
+  return applyDecorators(
+    ApiOperation({ summary: "Rotasi refresh token & dapatkan access token baru untuk Customer" }),
+    ApiResponse({ status: 200, description: "Token customer berhasil diperbarui" }),
+  );
+}
+
+export function ApiCustomerLogout() {
+  return applyDecorators(
+    ApiOperation({ summary: "Logout akun Customer & hapus cookie customer_refreshToken" }),
+    ApiResponse({ status: 200, description: "Logout customer berhasil" }),
+  );
+}
+
+export function ApiCustomerForgotPassword() {
+  return applyDecorators(
+    ApiOperation({ summary: "Minta link reset password untuk Customer" }),
+    ApiResponse({ status: 200, description: "Link reset password dikirim via email customer" }),
+  );
+}
+
+export function ApiCustomerResetPassword() {
+  return applyDecorators(
+    ApiOperation({ summary: "Reset password akun Customer dengan token" }),
+    ApiResponse({ status: 200, description: "Password customer berhasil diperbarui" }),
+  );
+}
+
+export function ApiCustomerChangePassword() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({ summary: "Ubah kata sandi Customer yang sedang login" }),
+    ApiResponse({ status: 200, description: "Password customer berhasil diubah" }),
+  );
+}
+
+export function ApiCustomerGetProfile() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({ summary: "Dapatkan profil akun Customer yang sedang login" }),
+    ApiResponse({ status: 200, description: "Profil customer berhasil diambil" }),
+  );
+}

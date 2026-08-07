@@ -22,6 +22,7 @@ import { ResetPasswordDto } from "./dto/reset-password.schema";
 import { ChangePasswordDto } from "./dto/change-password.schema";
 import { UpdateProfileDto } from "./dto/update-profile.schema";
 import { StorageUtil } from "../../common/utils/storage.util";
+import { PrismaService } from "../../database/prisma.service";
 
 @Injectable()
 export class AuthService {
@@ -33,6 +34,7 @@ export class AuthService {
     private readonly mailService: MailService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly prisma: PrismaService,
   ) {}
 
   private hashToken(token: string): string {
@@ -148,7 +150,7 @@ export class AuthService {
       throw new ForbiddenException("Account disabled");
     }
 
-    const payload = { sub: user.id, email: user.email };
+    const payload = { sub: user.id, email: user.email, aud: "staff" };
     const accessToken = await this.jwtService.signAsync(payload);
 
     const plainRefreshToken = crypto.randomBytes(64).toString("hex");
@@ -342,5 +344,338 @@ export class AuthService {
         return this.usersService.getUserProfile(userId);
       },
     });
+  }
+
+  // --- Customer Auth Methods ---
+
+  async customerRegister(dto: { name: string; email: string; password: string; phone?: string }) {
+    const existing = await this.prisma.customer.findUnique({
+      where: { email: dto.email },
+    });
+
+    if (existing) {
+      throw new ConflictException("Email is already registered as a customer");
+    }
+
+    const passwordHash = await argon2.hash(dto.password);
+    const customer = await this.prisma.customer.create({
+      data: {
+        name: dto.name,
+        email: dto.email,
+        phone: dto.phone || "",
+        passwordHash,
+        isActive: true,
+      },
+    });
+
+    const plainToken = this.generateRandomToken();
+    const tokenHash = this.hashToken(plainToken);
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    await this.authRepository.createCustomerEmailVerificationToken({
+      customerId: customer.id,
+      tokenHash,
+      expiresAt,
+    });
+
+    await this.mailService.sendVerificationEmail(customer.email, plainToken);
+
+    return {
+      message: "Customer registration successful. Please check your email to verify your account.",
+    };
+  }
+
+  async customerVerifyEmail(dto: { token: string }) {
+    const tokenHash = this.hashToken(dto.token);
+    const verificationToken =
+      await this.authRepository.findValidCustomerEmailVerificationToken(tokenHash);
+
+    if (!verificationToken) {
+      throw new BadRequestException("Invalid or expired verification token");
+    }
+
+    await this.prisma.customer.update({
+      where: { id: verificationToken.customerId },
+      data: { emailVerifiedAt: new Date() },
+    });
+
+    await this.authRepository.markCustomerEmailVerificationTokenUsed(verificationToken.id);
+
+    return { message: "Customer email verified successfully." };
+  }
+
+  async customerLogin(dto: LoginDto) {
+    const customer = await this.prisma.customer.findUnique({
+      where: { email: dto.email },
+    });
+
+    if (!customer || !customer.passwordHash) {
+      throw new UnauthorizedException("Invalid email or password");
+    }
+
+    const isPasswordValid = await argon2.verify(customer.passwordHash, dto.password);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException("Invalid email or password");
+    }
+
+    if (!customer.isActive || customer.deletedAt) {
+      throw new ForbiddenException("Account disabled");
+    }
+
+    const payload = { sub: customer.id, email: customer.email, aud: "customer" };
+    const accessToken = await this.jwtService.signAsync(payload);
+
+    const plainRefreshToken = crypto.randomBytes(64).toString("hex");
+    const tokenHash = this.hashToken(plainRefreshToken);
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await this.authRepository.createCustomerRefreshToken({
+      customerId: customer.id,
+      tokenHash,
+      expiresAt,
+    });
+
+    return {
+      accessToken,
+      refreshTokenPlain: plainRefreshToken,
+      customer: {
+        id: customer.id,
+        name: customer.name,
+        email: customer.email,
+        phone: customer.phone,
+        photoUrl: customer.photoUrl,
+      },
+    };
+  }
+
+  async customerRefresh(refreshTokenPlain?: string) {
+    if (!refreshTokenPlain) {
+      throw new UnauthorizedException("Refresh token is required");
+    }
+
+    const tokenHash = this.hashToken(refreshTokenPlain);
+    const token = await this.authRepository.findValidCustomerRefreshToken(tokenHash);
+
+    if (!token) {
+      throw new UnauthorizedException("Invalid or expired refresh token");
+    }
+
+    const customer = await this.prisma.customer.findUnique({
+      where: { id: token.customerId },
+    });
+
+    if (!customer || !customer.isActive) {
+      throw new UnauthorizedException("Customer inactive");
+    }
+
+    await this.authRepository.revokeCustomerRefreshToken(token.id);
+
+    const newPlainRefreshToken = crypto.randomBytes(64).toString("hex");
+    const newTokenHash = this.hashToken(newPlainRefreshToken);
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await this.authRepository.createCustomerRefreshToken({
+      customerId: customer.id,
+      tokenHash: newTokenHash,
+      expiresAt,
+    });
+
+    const payload = { sub: customer.id, email: customer.email, aud: "customer" };
+    const accessToken = await this.jwtService.signAsync(payload);
+
+    return {
+      accessToken,
+      newRefreshTokenPlain: newPlainRefreshToken,
+    };
+  }
+
+  async customerLogout(refreshTokenPlain?: string) {
+    if (refreshTokenPlain) {
+      const tokenHash = this.hashToken(refreshTokenPlain);
+      const token = await this.authRepository.findValidCustomerRefreshToken(tokenHash);
+      if (token) {
+        await this.authRepository.revokeCustomerRefreshToken(token.id);
+      }
+    }
+    return { message: "Customer logged out successfully." };
+  }
+
+  async customerForgotPassword(dto: ForgotPasswordDto) {
+    const genericResponse = {
+      message: "If the email is registered, a password reset link has been sent.",
+    };
+
+    const customer = await this.prisma.customer.findUnique({
+      where: { email: dto.email },
+    });
+
+    if (!customer) {
+      return genericResponse;
+    }
+
+    await this.authRepository.invalidateCustomerPasswordResetTokens(customer.id);
+
+    const plainToken = this.generateRandomToken();
+    const tokenHash = this.hashToken(plainToken);
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    await this.authRepository.createCustomerPasswordResetToken({
+      customerId: customer.id,
+      tokenHash,
+      expiresAt,
+    });
+
+    await this.mailService.sendPasswordResetEmail(customer.email, plainToken);
+
+    return genericResponse;
+  }
+
+  async customerResetPassword(dto: ResetPasswordDto) {
+    const tokenHash = this.hashToken(dto.token);
+    const resetToken =
+      await this.authRepository.findValidCustomerPasswordResetToken(tokenHash);
+
+    if (!resetToken) {
+      throw new BadRequestException("Invalid or expired password reset token");
+    }
+
+    const newPasswordHash = await argon2.hash(dto.newPassword);
+    await this.prisma.customer.update({
+      where: { id: resetToken.customerId },
+      data: {
+        passwordHash: newPasswordHash,
+      },
+    });
+
+    await this.authRepository.markCustomerPasswordResetTokenUsed(resetToken.id);
+
+    return {
+      message: "Password reset successfully. Please log in with your new password.",
+    };
+  }
+
+  async customerChangePassword(customerId: string, dto: ChangePasswordDto) {
+    const customer = await this.prisma.customer.findUnique({
+      where: { id: customerId },
+    });
+
+    if (!customer || !customer.passwordHash) {
+      throw new UnauthorizedException("Customer not found");
+    }
+
+    const isPasswordValid = await argon2.verify(
+      customer.passwordHash,
+      dto.currentPassword,
+    );
+    if (!isPasswordValid) {
+      throw new BadRequestException("Incorrect current password");
+    }
+
+    const newPasswordHash = await argon2.hash(dto.newPassword);
+    await this.prisma.customer.update({
+      where: { id: customerId },
+      data: {
+        passwordHash: newPasswordHash,
+      },
+    });
+
+    return { message: "Password changed successfully." };
+  }
+
+  async customerMe(customerId: string) {
+    const customer = await this.prisma.customer.findUnique({
+      where: { id: customerId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        photoUrl: true,
+        address: true,
+        createdAt: true,
+      },
+    });
+
+    if (!customer) {
+      throw new UnauthorizedException("Customer not found");
+    }
+
+    return customer;
+  }
+
+  // --- Staff Invite Methods ---
+
+  async inviteStaff(
+    dto: { name: string; email: string; roleId?: string },
+    adminUserId: string,
+  ) {
+    const existing = await this.usersService.findByEmail(dto.email);
+    if (existing) {
+      throw new ConflictException("Email is already registered as a staff user");
+    }
+
+    const tempPassword = crypto.randomBytes(16).toString("hex");
+    const passwordHash = await argon2.hash(tempPassword);
+
+    const user = await this.prisma.user.create({
+      data: {
+        name: dto.name,
+        email: dto.email,
+        passwordHash,
+        status: "PENDING_ACTIVATION",
+        isActive: true,
+        createdById: adminUserId,
+        ...(dto.roleId && {
+          roles: {
+            connect: [{ id: dto.roleId }],
+          },
+        }),
+      },
+    });
+
+    const plainToken = this.generateRandomToken();
+    const tokenHash = this.hashToken(plainToken);
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    await this.authRepository.createPasswordResetToken({
+      userId: user.id,
+      tokenHash,
+      expiresAt,
+    });
+
+    await this.mailService.sendVerificationEmail(user.email, plainToken);
+
+    return {
+      message: "Staff invite sent successfully.",
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        status: user.status,
+      },
+    };
+  }
+
+  async setPasswordStaff(dto: { token: string; newPassword: string }) {
+    const tokenHash = this.hashToken(dto.token);
+    const resetToken = await this.authRepository.findValidPasswordResetToken(tokenHash);
+
+    if (!resetToken) {
+      throw new BadRequestException("Invalid or expired invite token");
+    }
+
+    const newPasswordHash = await argon2.hash(dto.newPassword);
+    await this.prisma.user.update({
+      where: { id: resetToken.userId },
+      data: {
+        passwordHash: newPasswordHash,
+        emailVerifiedAt: new Date(),
+        status: "ACTIVE",
+      },
+    });
+
+    await this.authRepository.markPasswordResetTokenUsed(resetToken.id);
+
+    return { message: "Staff password set successfully. You may now log in." };
   }
 }

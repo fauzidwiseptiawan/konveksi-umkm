@@ -15,6 +15,8 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
+import { useSystemSettings } from "@/hooks/queries/use-system-settings-queries";
+import { getImageUrl } from "@/lib/image-utils";
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
@@ -23,6 +25,10 @@ import { NavUser } from "./nav-user";
 import { SupportCard } from "./support-card";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { data: settings } = useSystemSettings();
+  const logoUrl = settings?.logoUrl ? getImageUrl(settings.logoUrl) : null;
+  const companyName = settings?.companyName || APP_CONFIG.name;
+
   const { sidebarVariant, sidebarCollapsible, isSynced } = usePreferencesStore(
     useShallow((s) => ({
       sidebarVariant: s.values.sidebar_variant,
@@ -40,9 +46,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              <Link prefetch={false} href="/dashboard">
-                <Command />
-                <span className="font-semibold text-base">{APP_CONFIG.name}</span>
+              <Link prefetch={false} href="/dashboard" className="flex items-center gap-2">
+                {logoUrl ? (
+                  <img src={logoUrl} alt={companyName} className="size-5 object-contain rounded-xs" />
+                ) : (
+                  <Command />
+                )}
+                <span className="font-semibold text-base truncate">{companyName}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

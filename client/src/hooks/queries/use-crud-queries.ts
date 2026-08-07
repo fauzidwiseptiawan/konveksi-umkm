@@ -28,7 +28,23 @@ export function createCrudQueries<
       queryKey: queryKeys.list(params),
       queryFn: async () => {
         const result = await service.getAll(params);
-        return result.data;
+        const resAny = result as any;
+        if (resAny && Array.isArray(resAny.data) && resAny.meta) {
+          return {
+            data: resAny.data,
+            meta: resAny.meta,
+          } as ListResponse<TEntity>;
+        }
+        if (resAny?.data && Array.isArray(resAny.data.data) && resAny.data.meta) {
+          return resAny.data as ListResponse<TEntity>;
+        }
+        if (Array.isArray(resAny?.data)) {
+          return {
+            data: resAny.data,
+            meta: resAny?.meta || { page: 1, limit: 10, total: resAny.data.length, totalPages: 1 },
+          } as ListResponse<TEntity>;
+        }
+        return (resAny as ListResponse<TEntity>) || { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 1 } };
       },
       placeholderData: keepPreviousData,
       ...options,

@@ -24,6 +24,7 @@ interface DataTablePaginationProps {
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
   pageSizeOptions?: number[];
+  itemCount?: number;
 }
 
 export function DataTablePagination({
@@ -33,8 +34,9 @@ export function DataTablePagination({
   onPageChange,
   onLimitChange,
   pageSizeOptions = [10, 20, 50, 100],
+  itemCount = 0,
 }: DataTablePaginationProps) {
-  const total = meta?.total ?? 0;
+  const total = meta?.total ?? (itemCount > 0 ? itemCount : 0);
   const totalPages = meta?.totalPages ?? (Math.ceil(total / limit) || 1);
 
   const startItem = total === 0 ? 0 : (page - 1) * limit + 1;

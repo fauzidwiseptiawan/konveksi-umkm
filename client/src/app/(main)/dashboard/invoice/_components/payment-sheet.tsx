@@ -1,36 +1,20 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BanknoteIcon, Loader2, Upload, X } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
 import { AppQrCode } from "@/components/ui/app-qr-code";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreatePayment } from "@/hooks/queries/use-payment-queries";
 import type { Invoice } from "@/types/entities/invoice.types";
@@ -51,11 +35,7 @@ interface PaymentSheetProps {
   invoice: Invoice | null;
 }
 
-export function PaymentSheet({
-  open,
-  onOpenChange,
-  invoice,
-}: PaymentSheetProps) {
+export function PaymentSheet({ open, onOpenChange, invoice }: PaymentSheetProps) {
   const createPaymentMutation = useCreatePayment();
   const isPending = createPaymentMutation.isPending;
   const [proofFile, setProofFile] = useState<File | null>(null);
@@ -73,9 +53,7 @@ export function PaymentSheet({
 
   // Calculate remaining bill
   const totalAmount = Number(invoice?.order?.totalAmount ?? 0);
-  const totalPaid = Number(
-    invoice?.payments?.reduce((sum, p) => sum + Number(p.amount), 0) ?? 0,
-  );
+  const totalPaid = Number(invoice?.payments?.reduce((sum, p) => sum + Number(p.amount), 0) ?? 0);
   const remaining = totalAmount - totalPaid;
 
   useEffect(() => {
@@ -135,10 +113,7 @@ export function PaymentSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0"
-      >
+      <SheetContent side="right" className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0">
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full w-full">
           <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
             <SheetTitle className="flex items-center gap-2 font-bold text-xl">
@@ -146,8 +121,7 @@ export function PaymentSheet({
               Catat Pembayaran
             </SheetTitle>
             <SheetDescription>
-              Masukkan nominal cicilan, DP, atau pelunasan beserta bukti transfer
-              pendukung.
+              Masukkan nominal cicilan, DP, atau pelunasan beserta bukti transfer pendukung.
             </SheetDescription>
           </SheetHeader>
 
@@ -162,9 +136,7 @@ export function PaymentSheet({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Pelanggan:</span>
-                  <span className="font-semibold">
-                    {invoice.order?.customer?.name ?? "-"}
-                  </span>
+                  <span className="font-semibold">{invoice.order?.customer?.name ?? "-"}</span>
                 </div>
                 <div className="flex justify-between border-t pt-1 mt-1 font-mono">
                   <span className="text-muted-foreground">Total Tagihan:</span>
@@ -206,10 +178,7 @@ export function PaymentSheet({
                   name="amount"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel
-                        htmlFor="pay-amount"
-                        className="font-semibold text-xs"
-                      >
+                      <FieldLabel htmlFor="pay-amount" className="font-semibold text-xs">
                         Nominal Bayar (Rp) *
                       </FieldLabel>
                       <Input
@@ -219,9 +188,7 @@ export function PaymentSheet({
                         placeholder="1000000"
                         onChange={(e) => field.onChange(Number(e.target.value))}
                       />
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />
@@ -231,10 +198,7 @@ export function PaymentSheet({
                   name="type"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel
-                        htmlFor="pay-type"
-                        className="font-semibold text-xs"
-                      >
+                      <FieldLabel htmlFor="pay-type" className="font-semibold text-xs">
                         Tipe Pembayaran *
                       </FieldLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
@@ -243,15 +207,11 @@ export function PaymentSheet({
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="DP">Uang Muka (DP)</SelectItem>
-                          <SelectItem value="PARTIAL">
-                            Cicilan (Partial)
-                          </SelectItem>
+                          <SelectItem value="PARTIAL">Cicilan (Partial)</SelectItem>
                           <SelectItem value="FULL">Pelunasan (Full)</SelectItem>
                         </SelectContent>
                       </Select>
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />
@@ -263,10 +223,7 @@ export function PaymentSheet({
                   name="paymentMethod"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel
-                        htmlFor="pay-method"
-                        className="font-semibold text-xs"
-                      >
+                      <FieldLabel htmlFor="pay-method" className="font-semibold text-xs">
                         Metode *
                       </FieldLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
@@ -279,9 +236,7 @@ export function PaymentSheet({
                           <SelectItem value="QRIS">QRIS / E-WALLET</SelectItem>
                         </SelectContent>
                       </Select>
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />
@@ -291,16 +246,11 @@ export function PaymentSheet({
                   name="paidAt"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel
-                        htmlFor="pay-date"
-                        className="font-semibold text-xs"
-                      >
+                      <FieldLabel htmlFor="pay-date" className="font-semibold text-xs">
                         Tanggal Pembayaran
                       </FieldLabel>
-                      <Input {...field} id="pay-date" type="date" />
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
+                      <DatePicker id="pay-date" value={field.value} onChange={field.onChange} mode="date" />
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />
@@ -318,15 +268,11 @@ export function PaymentSheet({
 
               {/* Bukti Bayar / Image Upload (Opsional) */}
               <Field>
-                <FieldLabel className="font-semibold text-xs">
-                  Bukti Pembayaran (Opsional)
-                </FieldLabel>
+                <FieldLabel className="font-semibold text-xs">Bukti Pembayaran (Opsional)</FieldLabel>
                 <div className="flex flex-col gap-2">
                   {proofFile ? (
                     <div className="flex items-center justify-between rounded-lg border bg-muted/40 p-2 text-xs">
-                      <span className="truncate font-semibold max-w-62.5">
-                        {proofFile.name}
-                      </span>
+                      <span className="truncate font-semibold max-w-62.5">{proofFile.name}</span>
                       <Button
                         type="button"
                         variant="ghost"
@@ -346,9 +292,7 @@ export function PaymentSheet({
                       <span className="text-xs font-semibold text-foreground">
                         Klik jika ingin upload bukti (opsional)
                       </span>
-                      <span className="text-[10px] text-muted-foreground">
-                        PNG, JPG, JPEG (maks. 5MB)
-                      </span>
+                      <span className="text-[10px] text-muted-foreground">PNG, JPG, JPEG (maks. 5MB)</span>
                       <input
                         id="proof-upload"
                         type="file"
@@ -366,18 +310,10 @@ export function PaymentSheet({
                 name="notes"
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel
-                      htmlFor="pay-notes"
-                      className="font-semibold text-xs"
-                    >
+                    <FieldLabel htmlFor="pay-notes" className="font-semibold text-xs">
                       Catatan
                     </FieldLabel>
-                    <Textarea
-                      {...field}
-                      id="pay-notes"
-                      rows={2}
-                      placeholder="Keterangan tambahan..."
-                    />
+                    <Textarea {...field} id="pay-notes" rows={2} placeholder="Keterangan tambahan..." />
                   </Field>
                 )}
               />
@@ -385,11 +321,7 @@ export function PaymentSheet({
           </div>
 
           <SheetFooter className="p-6 pt-4 border-t border-border bg-background shrink-0 flex-col-reverse sm:flex-row gap-2 justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Batal
             </Button>
             <Button type="submit" disabled={isPending} className="rounded-xl">

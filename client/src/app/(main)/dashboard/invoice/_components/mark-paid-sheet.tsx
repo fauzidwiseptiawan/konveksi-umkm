@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
@@ -8,24 +9,12 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useMarkInvoicePaid } from "@/hooks/queries/use-invoice-queries";
 import type { Invoice } from "@/types/entities/invoice.types";
 
@@ -86,16 +75,13 @@ export function MarkPaidSheet({ open, onOpenChange, invoice }: MarkPaidSheetProp
         onError: (err: any) => {
           toast.error(err.message || "Gagal memperbarui status pembayaran faktur.");
         },
-      }
+      },
     );
   };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0"
-      >
+      <SheetContent side="right" className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0">
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full w-full">
           <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
             <SheetTitle className="flex items-center gap-2 font-bold text-xl">
@@ -159,7 +145,7 @@ export function MarkPaidSheet({ open, onOpenChange, invoice }: MarkPaidSheetProp
                     <FieldLabel htmlFor="mark-pay-date" className="font-semibold text-xs">
                       Tanggal Pembayaran
                     </FieldLabel>
-                    <Input {...field} id="mark-pay-date" type="date" />
+                    <DatePicker id="mark-pay-date" value={field.value} onChange={field.onChange} mode="date" />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
@@ -173,7 +159,12 @@ export function MarkPaidSheet({ open, onOpenChange, invoice }: MarkPaidSheetProp
                     <FieldLabel htmlFor="mark-pay-notes" className="font-semibold text-xs">
                       Catatan Pembayaran
                     </FieldLabel>
-                    <Textarea {...field} id="mark-pay-notes" rows={2} placeholder="Referensi transfer, nama penyetor, dll..." />
+                    <Textarea
+                      {...field}
+                      id="mark-pay-notes"
+                      rows={2}
+                      placeholder="Referensi transfer, nama penyetor, dll..."
+                    />
                   </Field>
                 )}
               />

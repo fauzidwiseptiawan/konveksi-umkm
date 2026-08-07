@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { toast } from "sonner";
 import {
   Building2,
   Camera,
@@ -20,6 +18,9 @@ import {
   Share2,
   Trash2,
 } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useSystemSettings, useUpdateSystemSettings } from "@/hooks/queries/use-system-settings-queries";
 import { getInitials } from "@/lib/utils";
+
+import SettingsFormSkeleton from "./setting-form-skeleton";
 
 const companySettingSchema = z.object({
   companyName: z.string().min(2, "Nama konveksi minimal 2 karakter"),
@@ -58,7 +61,7 @@ export function CompanySettingsForm() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors },
   } = useForm<CompanySettingFormValues>({
     resolver: zodResolver(companySettingSchema),
     defaultValues: {
@@ -108,29 +111,29 @@ export function CompanySettingsForm() {
   };
 
   const onSubmit = (values: CompanySettingFormValues) => {
-    updateSettingsMutation.mutate(
-      {
-        data: values,
-        logoFile: logoFile || undefined,
+    const savePromise = updateSettingsMutation.mutateAsync({
+      data: values,
+      logoFile: logoFile || undefined,
+    });
+
+    toast.promise(savePromise, {
+      loading: logoFile ? "Mengunggah logo resmi & menyimpan pengaturan..." : "Menyimpan pengaturan konveksi...",
+      success: () => {
+        setLogoFile(null);
+        reset(values);
+        return logoFile
+          ? "Logo resmi & pengaturan konveksi berhasil diperbarui!"
+          : "Pengaturan konveksi berhasil disimpan!";
       },
-      {
-        onSuccess: () => {
-          toast.success("Pengaturan konveksi berhasil disimpan.");
-          setLogoFile(null);
-        },
-        onError: (err: any) => {
-          toast.error(err?.message || "Gagal menyimpan pengaturan konveksi.");
-        },
-      },
-    );
+      error: (err: any) => err?.message || "Gagal menyimpan pengaturan konveksi.",
+    });
   };
 
   if (isLoading) {
-    return <div className="p-8 text-center text-sm text-muted-foreground">Memuat data pengaturan konveksi...</div>;
+    return <SettingsFormSkeleton />;
   }
 
   const isPending = updateSettingsMutation.isPending;
-  const hasChanges = isDirty || logoFile !== null;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -170,13 +173,7 @@ export function CompanySettingsForm() {
                 Gunakan gambar transparan (PNG/WebP) rasio persegi. Otomatis dikompresi oleh server backend.
               </p>
               <div className="mt-2 flex flex-wrap justify-center sm:justify-start gap-2">
-                <input
-                  ref={logoInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleLogoChange}
-                  className="hidden"
-                />
+                <input ref={logoInputRef} type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
                 <Button
                   type="button"
                   variant="outline"
@@ -271,9 +268,7 @@ export function CompanySettingsForm() {
             <CreditCard className="size-5 text-primary" />
             Rekening Pembayaran Utama
           </CardTitle>
-          <CardDescription>
-            Rekening bank resmi yang akan ditayangkan di invoice pembayaran pelanggan.
-          </CardDescription>
+          <CardDescription>Rekening bank resmi yang akan ditayangkan di invoice pembayaran pelanggan.</CardDescription>
         </CardHeader>
 
         <CardContent className="grid gap-4 sm:grid-cols-3">
@@ -342,7 +337,7 @@ export function CompanySettingsForm() {
         </CardContent>
 
         <CardFooter className="flex justify-end border-t border-border pt-4">
-          <Button type="submit" disabled={isPending || !hasChanges} className="gap-2">
+          <Button type="submit" disabled={isPending} className="gap-2">
             {isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
             Simpan Pengaturan Konveksi
           </Button>

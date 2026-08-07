@@ -28,9 +28,13 @@ export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
     });
   }
 
-  async validate(payload: JwtPayload) {
+  async validate(payload: JwtPayload & { aud?: string }) {
     if (!payload || !payload.sub) {
       throw new UnauthorizedException("Invalid token payload");
+    }
+
+    if (payload.aud && payload.aud === "customer") {
+      throw new UnauthorizedException("Customer token not allowed on staff endpoints");
     }
 
     const user = await this.usersRepository.findUserWithRolesAndPermissions(

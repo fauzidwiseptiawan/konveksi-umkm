@@ -111,11 +111,16 @@ export const PERMISSIONS = {
     UPDATE: "dashboard.update",
   },
 
-  // Pesan & Chat Internal
+  // Pesan & Chat Real-time Staf CS ↔ Pelanggan
   CHAT: {
     VIEW: "chat.view",
     CREATE: "chat.create",
     UPDATE: "chat.update",
+    HANDLE: "chat.handle",
+    VIEW_ALL: "chat.view_all",
+    REASSIGN: "chat.reassign",
+    CLOSE: "chat.close",
+    FORWARD: "chat.forward",
   },
 
   // Jadwal & Kalender Produksi

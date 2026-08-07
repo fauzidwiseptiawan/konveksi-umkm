@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+
 import {
   CalendarIcon,
   CheckCircle2,
@@ -20,8 +21,10 @@ import {
   Trash2,
   User,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
-import { ComboboxOption, ComboboxSelect } from "@/components/ui/combobox-select";
+import { type ComboboxOption, ComboboxSelect } from "@/components/ui/combobox-select";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
@@ -36,6 +39,7 @@ import { useProducts } from "@/hooks/queries/use-product-queries";
 import type { Customer } from "@/types/entities/customer.types";
 import type { Order } from "@/types/entities/order.types";
 import type { Product } from "@/types/entities/product.types";
+
 import type { InvoiceTemplateType } from "./invoice-paper";
 
 export interface DynamicOrderItemForm {
@@ -156,11 +160,7 @@ export function InvoiceForm({
 
   // Unpack responses
   const rawOrders = ordersRes as any;
-  const orders: Order[] = Array.isArray(rawOrders?.data)
-    ? rawOrders.data
-    : Array.isArray(rawOrders)
-      ? rawOrders
-      : [];
+  const orders: Order[] = Array.isArray(rawOrders?.data) ? rawOrders.data : Array.isArray(rawOrders) ? rawOrders : [];
 
   const rawCustomers = customersRes as any;
   const customers: Customer[] = Array.isArray(rawCustomers?.data)
@@ -185,7 +185,7 @@ export function InvoiceForm({
         sublabel: `Total: ${formatRupiah(Number(o.totalAmount))}`,
         searchValue: `${o.orderNumber} ${o.customer?.name || ""} ${o.totalAmount}`,
       })),
-    [orders]
+    [orders],
   );
 
   const customerOptions: ComboboxOption[] = useMemo(
@@ -196,7 +196,7 @@ export function InvoiceForm({
         sublabel: `Telp: ${c.phone || "-"}${c.email ? ` | ${c.email}` : ""}`,
         searchValue: `${c.name} ${c.phone} ${c.email || ""}`,
       })),
-    [customers]
+    [customers],
   );
 
   const productOptions: ComboboxOption[] = useMemo(
@@ -206,7 +206,7 @@ export function InvoiceForm({
         label: p.name,
         searchValue: `${p.name} ${p.sku || ""} ${p.price || ""}`,
       })),
-    [products]
+    [products],
   );
 
   const handleOrderChange = (orderId: string) => {
@@ -267,8 +267,7 @@ export function InvoiceForm({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <PlusCircle className="size-3.5 text-primary" />
-            + Buat Pesanan Baru
+            <PlusCircle className="size-3.5 text-primary" />+ Buat Pesanan Baru
           </button>
         </div>
 
@@ -300,7 +299,8 @@ export function InvoiceForm({
               <>
                 <FileText className="size-4 text-primary shrink-0" />
                 <span>
-                  <strong className="text-foreground">Faktur Standard:</strong> Penagihan transaksi penjualan barang & jasa konveksi umum.
+                  <strong className="text-foreground">Faktur Standard:</strong> Penagihan transaksi penjualan barang &
+                  jasa konveksi umum.
                 </span>
               </>
             )}
@@ -308,7 +308,8 @@ export function InvoiceForm({
               <>
                 <CreditCard className="size-4 text-emerald-600 shrink-0" />
                 <span>
-                  <strong className="text-foreground">Faktur Pembayaran:</strong> Menampilkan skema Uang Muka (DP 50%) & instruksi pelunasan.
+                  <strong className="text-foreground">Faktur Pembayaran:</strong> Menampilkan skema Uang Muka (DP 50%) &
+                  instruksi pelunasan.
                 </span>
               </>
             )}
@@ -316,7 +317,8 @@ export function InvoiceForm({
               <>
                 <Shirt className="size-4 text-amber-600 shrink-0" />
                 <span>
-                  <strong className="text-foreground">Faktur & SPK Produksi:</strong> Menampilkan spesifikasi teknis sablon/bordir, warna, & deadline.
+                  <strong className="text-foreground">Faktur & SPK Produksi:</strong> Menampilkan spesifikasi teknis
+                  sablon/bordir, warna, & deadline.
                 </span>
               </>
             )}
@@ -370,7 +372,10 @@ export function InvoiceForm({
                   {selectedOrder.sablonTechnique && (
                     <div className="text-[11px] text-muted-foreground pt-1.5 border-t flex items-center justify-between">
                       <span>Teknik Sablon:</span>
-                      <span className="font-semibold text-foreground">{selectedOrder.sablonTechnique} ({selectedOrder.colorCount ? `${selectedOrder.colorCount} Warna` : "Full Color"})</span>
+                      <span className="font-semibold text-foreground">
+                        {selectedOrder.sablonTechnique} (
+                        {selectedOrder.colorCount ? `${selectedOrder.colorCount} Warna` : "Full Color"})
+                      </span>
                     </div>
                   )}
                 </div>
@@ -387,7 +392,11 @@ export function InvoiceForm({
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field>
-                  <FieldLabel htmlFor="sablon-tech" className="font-semibold text-[11px] flex items-center gap-1 truncate" title="Teknik Sablon / Cetak">
+                  <FieldLabel
+                    htmlFor="sablon-tech"
+                    className="font-semibold text-[11px] flex items-center gap-1 truncate"
+                    title="Teknik Sablon / Cetak"
+                  >
                     <Palette className="size-3 text-muted-foreground shrink-0" /> Teknik Sablon / Cetak
                   </FieldLabel>
                   <Select value={sablonTechnique} onValueChange={onSablonTechniqueChange}>
@@ -405,7 +414,11 @@ export function InvoiceForm({
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="color-count" className="font-semibold text-[11px] truncate" title="Jumlah Warna Cetak">
+                  <FieldLabel
+                    htmlFor="color-count"
+                    className="font-semibold text-[11px] truncate"
+                    title="Jumlah Warna Cetak"
+                  >
                     Jumlah Warna Cetak
                   </FieldLabel>
                   <NumberInput
@@ -418,7 +431,11 @@ export function InvoiceForm({
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="estimated-prod-time" className="font-semibold text-[11px] flex items-center gap-1 truncate" title="Estimasi Waktu Produksi">
+                  <FieldLabel
+                    htmlFor="estimated-prod-time"
+                    className="font-semibold text-[11px] flex items-center gap-1 truncate"
+                    title="Estimasi Waktu Produksi"
+                  >
                     <Clock className="size-3 text-muted-foreground shrink-0" /> Estimasi Waktu Produksi
                   </FieldLabel>
                   <Select
@@ -439,26 +456,30 @@ export function InvoiceForm({
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="order-deadline" className="font-semibold text-[11px] truncate" title="Target Deadline Produksi">
+                  <FieldLabel
+                    htmlFor="order-deadline"
+                    className="font-semibold text-[11px] truncate"
+                    title="Target Deadline Produksi"
+                  >
                     Target Deadline Produksi
                   </FieldLabel>
-                  <Input
+                  <DatePicker
                     id="order-deadline"
-                    type="date"
                     value={deadline}
-                    onChange={(e) => onDeadlineChange(e.target.value)}
+                    onChange={(val) => onDeadlineChange(val)}
                     className="text-xs h-9 w-full rounded-lg"
                   />
                 </Field>
 
                 <Field className="sm:col-span-2">
-                  <FieldLabel htmlFor="material-standard" className="font-semibold text-[11px] flex items-center gap-1 truncate" title="Standar Bahan Baku">
+                  <FieldLabel
+                    htmlFor="material-standard"
+                    className="font-semibold text-[11px] flex items-center gap-1 truncate"
+                    title="Standar Bahan Baku"
+                  >
                     <Layers className="size-3 text-muted-foreground shrink-0" /> Standar Bahan Baku
                   </FieldLabel>
-                  <Select
-                    value={materialStandard}
-                    onValueChange={(val) => onMaterialStandardChange?.(val)}
-                  >
+                  <Select value={materialStandard} onValueChange={(val) => onMaterialStandardChange?.(val)}>
                     <SelectTrigger id="material-standard" className="text-xs h-9 w-full rounded-lg">
                       <SelectValue placeholder="Pilih standar bahan baku" />
                     </SelectTrigger>
@@ -487,19 +508,26 @@ export function InvoiceForm({
                   <FieldLabel htmlFor="dp-percentage" className="font-semibold text-[11px] flex items-center gap-1">
                     <Percent className="size-3 text-emerald-600 shrink-0" /> Persentase Uang Muka / DP (%)
                   </FieldLabel>
-                  <Select
-                    value={String(dpPercentage)}
-                    onValueChange={(val) => onDpPercentageChange?.(Number(val))}
-                  >
+                  <Select value={String(dpPercentage)} onValueChange={(val) => onDpPercentageChange?.(Number(val))}>
                     <SelectTrigger id="dp-percentage" className="text-xs h-9 w-full bg-background rounded-lg">
                       <SelectValue placeholder="Pilih % DP" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="20" className="text-xs font-mono">DP 20% (Booking Fee)</SelectItem>
-                      <SelectItem value="30" className="text-xs font-mono">DP 30% (Standard)</SelectItem>
-                      <SelectItem value="50" className="text-xs font-mono">DP 50% (Rekomendasi / 50:50)</SelectItem>
-                      <SelectItem value="70" className="text-xs font-mono">DP 70% (Bahan Khusus)</SelectItem>
-                      <SelectItem value="100" className="text-xs font-mono">100% (Pelunasan Di Awal)</SelectItem>
+                      <SelectItem value="20" className="text-xs font-mono">
+                        DP 20% (Booking Fee)
+                      </SelectItem>
+                      <SelectItem value="30" className="text-xs font-mono">
+                        DP 30% (Standard)
+                      </SelectItem>
+                      <SelectItem value="50" className="text-xs font-mono">
+                        DP 50% (Rekomendasi / 50:50)
+                      </SelectItem>
+                      <SelectItem value="70" className="text-xs font-mono">
+                        DP 70% (Bahan Khusus)
+                      </SelectItem>
+                      <SelectItem value="100" className="text-xs font-mono">
+                        100% (Pelunasan Di Awal)
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
@@ -547,7 +575,13 @@ export function InvoiceForm({
                     <Package className="size-3.5 text-primary" />
                     Rincian Barang & Ukuran ({items.length} Item)
                   </h3>
-                  <Button type="button" variant="outline" size="sm" onClick={onAddItem} className="h-7 text-xs gap-1.5 rounded-lg">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={onAddItem}
+                    className="h-7 text-xs gap-1.5 rounded-lg"
+                  >
                     <Plus className="size-3.5" /> Tambah Baris
                   </Button>
                 </div>
@@ -559,9 +593,7 @@ export function InvoiceForm({
                       className="relative rounded-xl border bg-muted/20 p-3.5 text-xs space-y-3 border-border/80 shadow-2xs hover:border-primary/40 transition-colors"
                     >
                       <div className="flex items-center justify-between border-b pb-1.5">
-                        <span className="font-bold text-muted-foreground font-mono text-[11px]">
-                          Barang #{idx + 1}
-                        </span>
+                        <span className="font-bold text-muted-foreground font-mono text-[11px]">Barang #{idx + 1}</span>
                         {items.length > 1 && (
                           <button
                             type="button"
@@ -595,10 +627,7 @@ export function InvoiceForm({
                           <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
                             Ukuran (Size)
                           </label>
-                          <Select
-                            value={item.size}
-                            onValueChange={(sz) => onUpdateItem(item.id, "size", sz)}
-                          >
+                          <Select value={item.size} onValueChange={(sz) => onUpdateItem(item.id, "size", sz)}>
                             <SelectTrigger className="text-xs h-9 w-full rounded-lg">
                               <SelectValue placeholder="Ukuran" />
                             </SelectTrigger>
@@ -616,7 +645,10 @@ export function InvoiceForm({
                       {/* Row 2: Qty, Unit Price, Subtotal */}
                       <div className="grid grid-cols-3 gap-2.5">
                         <div className="col-span-1">
-                          <label className="text-[11px] font-semibold text-muted-foreground block mb-1 truncate" title="Jumlah (Qty)">
+                          <label
+                            className="text-[11px] font-semibold text-muted-foreground block mb-1 truncate"
+                            title="Jumlah (Qty)"
+                          >
                             Jumlah (Qty)
                           </label>
                           <NumberInput
@@ -627,7 +659,10 @@ export function InvoiceForm({
                         </div>
 
                         <div className="col-span-1">
-                          <label className="text-[11px] font-semibold text-muted-foreground block mb-1 truncate" title="Harga Satuan">
+                          <label
+                            className="text-[11px] font-semibold text-muted-foreground block mb-1 truncate"
+                            title="Harga Satuan"
+                          >
                             Harga Satuan
                           </label>
                           <NumberInput
@@ -639,7 +674,10 @@ export function InvoiceForm({
                         </div>
 
                         <div className="col-span-1">
-                          <label className="text-[11px] font-semibold text-muted-foreground block mb-1 truncate" title="Subtotal">
+                          <label
+                            className="text-[11px] font-semibold text-muted-foreground block mb-1 truncate"
+                            title="Subtotal"
+                          >
                             Subtotal
                           </label>
                           <div className="h-9 flex items-center px-2.5 font-mono font-bold text-foreground bg-muted/60 rounded-lg border text-xs w-full overflow-hidden truncate">
@@ -672,7 +710,12 @@ export function InvoiceForm({
                   <CalendarIcon className="size-3.5 text-muted-foreground" />
                   Tanggal Terbit
                 </FieldLabel>
-                <Input id="issued-date-val" type="date" defaultValue={new Date().toISOString().split("T")[0]} disabled className="text-xs bg-muted/50 h-9 w-full" />
+                <DatePicker
+                  id="issued-date-val"
+                  value={new Date()}
+                  disabled
+                  className="text-xs bg-muted/50 h-9 w-full"
+                />
               </Field>
 
               <Field>
@@ -680,11 +723,10 @@ export function InvoiceForm({
                   <CalendarIcon className="size-3.5 text-muted-foreground" />
                   Jatuh Tempo (Due Date)
                 </FieldLabel>
-                <Input
+                <DatePicker
                   id="due-date-val"
-                  type="date"
                   value={dueAt}
-                  onChange={(e) => onDueAtChange(e.target.value)}
+                  onChange={(val) => onDueAtChange(val)}
                   className="text-xs h-9 w-full"
                 />
               </Field>
@@ -696,8 +738,8 @@ export function InvoiceForm({
                 {templateType === "business"
                   ? "Instruksi & Catatan Khusus Produksi"
                   : templateType === "payment"
-                  ? "Instruksi Pembayaran & Rekening Bank"
-                  : "Catatan & Ketentuan Faktur Penjualan"}
+                    ? "Instruksi Pembayaran & Rekening Bank"
+                    : "Catatan & Ketentuan Faktur Penjualan"}
               </FieldLabel>
               <Textarea
                 id="invoice-notes-val"
@@ -708,8 +750,8 @@ export function InvoiceForm({
                   templateType === "business"
                     ? "Contoh: Posisi sablon di dada kiri & punggung belakang. Gunakan kain Cotton Combed 30s Reaktif..."
                     : templateType === "payment"
-                    ? "Contoh: Transfer ke Rekening BCA 123-456-7890 a/n Konveksi Studio. Konfirmasi pembayaran via WhatsApp..."
-                    : "Tambahkan catatan khusus, nomor rekening tambahan, atau instruksi pembayaran..."
+                      ? "Contoh: Transfer ke Rekening BCA 123-456-7890 a/n Konveksi Studio. Konfirmasi pembayaran via WhatsApp..."
+                      : "Tambahkan catatan khusus, nomor rekening tambahan, atau instruksi pembayaran..."
                 }
                 className="text-xs w-full"
               />

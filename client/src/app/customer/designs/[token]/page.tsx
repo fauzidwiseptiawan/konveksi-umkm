@@ -248,7 +248,7 @@ export default function CustomerReviewPage({
                 )}
               </CardHeader>
 
-              <CardContent className="p-6 flex flex-col items-center justify-center min-h-95 sm:min-h-[460px] bg-neutral-950/5 dark:bg-neutral-950/40 relative">
+              <CardContent className="p-6 flex flex-col items-center justify-center min-h-[380px] sm:min-h-[460px] bg-neutral-950/5 dark:bg-neutral-950/40 relative">
                 <AppImage
                   src={mockupUrl}
                   alt={design.title || "Pratinjau Mockup"}
@@ -298,238 +298,199 @@ export default function CustomerReviewPage({
                 <div className="flex items-center justify-between border-b pb-3">
                   <div>
                     <span className="text-[11px] text-muted-foreground block">
-                      Nomor SPK Pesanan:
+                      Nama Karya Desain
                     </span>
-                    <span className="font-mono font-bold text-sm text-foreground">
-                      {design.order?.orderNumber || "ORD-SPEC"}
+                    <span className="font-bold text-sm text-foreground">
+                      {design.title || "Spesifikasi Desain Sablon"}
                     </span>
                   </div>
-                  <div className="text-right">
+                  <Badge variant="outline" className="font-mono text-[10px]">
+                    DSGN
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 pt-1">
+                  <div>
                     <span className="text-[11px] text-muted-foreground block">
-                      Pelanggan:
+                      Pemilik Pesanan (Customer)
                     </span>
-                    <span className="font-bold text-foreground flex items-center gap-1">
-                      <User className="size-3 text-primary" />
-                      {design.order?.customer?.name || "Pelanggan General"}
+                    <span className="font-semibold text-foreground flex items-center gap-1.5 mt-0.5">
+                      <User className="size-3.5 text-primary" />
+                      {design.order?.customer?.name || "-"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] text-muted-foreground block">
+                      Kode Order Trx
+                    </span>
+                    <span className="font-semibold text-foreground mt-0.5 block font-mono">
+                      {design.order?.orderNumber || "-"}
                     </span>
                   </div>
                 </div>
 
-                {/* Technical Production Specs */}
-                <div className="rounded-xl border bg-muted/20 p-3.5 space-y-2 text-xs">
-                  <p className="font-bold text-[11px] uppercase tracking-wider text-muted-foreground border-b pb-1">
-                    Spesifikasi Sablon &amp; Garment:
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <span className="text-muted-foreground block text-[10px]">
-                        Teknik Sablon:
-                      </span>
-                      <span className="font-semibold text-foreground">
-                        {design.order?.sablonTechnique ||
-                          "Plastisol Premium / DTF"}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground block text-[10px]">
-                        Jumlah Warna:
-                      </span>
-                      <span className="font-semibold text-foreground">
-                        {design.order?.colorCount
-                          ? `${design.order.colorCount} Warna`
-                          : "Full Color"}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground block text-[10px]">
-                        Estimasi Produksi:
-                      </span>
-                      <span className="font-semibold text-foreground">
-                        {design.order?.estimatedProductionTime ||
-                          "7 - 14 Hari Kerja"}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground block text-[10px]">
-                        Standar Bahan:
-                      </span>
-                      <span className="font-semibold text-foreground">
-                        {design.order?.materialStandard ||
-                          "Cotton Combed 30s Premium"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Notes from Designer */}
-                {currentRevision?.notes && (
-                  <div className="rounded-xl border bg-amber-500/10 border-amber-500/20 p-3 text-amber-900 dark:text-amber-200">
-                    <p className="font-bold text-[10px] uppercase tracking-wider mb-1">
-                      Catatan Desainer:
-                    </p>
-                    <p className="text-xs leading-relaxed">
-                      {currentRevision.notes}
+                {design.notes && (
+                  <div className="pt-2 border-t">
+                    <span className="text-[11px] text-muted-foreground block mb-1">
+                      Instruksi &amp; Spesifikasi Cetak
+                    </span>
+                    <p className="bg-muted/50 p-3 rounded-xl text-muted-foreground text-xs leading-relaxed border">
+                      {design.notes}
                     </p>
                   </div>
                 )}
+
+                <div className="pt-2 border-t flex items-center justify-between text-[11px] text-muted-foreground">
+                  <span>Terakhir diperbarui:</span>
+                  <span className="font-medium text-foreground">
+                    {formatDate(design.updatedAt)}
+                  </span>
+                </div>
               </CardContent>
             </Card>
 
-            {/* ACTION DECISION CARD FOR CUSTOMER */}
-            {!isApproved && (
-              <Card className="rounded-2xl border border-primary/20 bg-linear-to-b from-card via-card to-primary/5 shadow-md overflow-hidden">
-                <CardHeader className="border-b bg-muted/40 px-5 py-3.5">
-                  <CardTitle className="text-xs font-bold uppercase tracking-wider flex items-center gap-2 text-foreground">
-                    <Sparkles className="size-4 text-primary" />
-                    Konfirmasi &amp; Keputusan Desain
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-5 text-xs space-y-3.5">
-                  <p className="text-muted-foreground leading-relaxed">
-                    Harap periksa posisi logo, detail warna, dan tata letak
-                    sablon dengan seksama sebelum menyetujui.
-                  </p>
+            {/* Decision Action Buttons Card */}
+            <Card className="rounded-2xl border bg-card shadow-sm p-5 space-y-4">
+              <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
+                <CheckCircle2 className="size-4 text-primary" />
+                Konfirmasi Persetujuan Anda
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Silakan periksa detail posisi artwork, warna, dan ukuran mockup di
+                atas. Anda dapat menyetujui desain ini atau meminta revisi jika
+                memerlukan penyesuaian.
+              </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setRevisionDialogOpen(true)}
-                      className="h-11 rounded-xl text-xs font-bold gap-2 border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/50"
-                    >
-                      <MessageSquare className="size-4" /> Minta Revisi
-                    </Button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => setRevisionDialogOpen(true)}
+                  disabled={isApproved || revisionMutation.isPending}
+                  className="rounded-xl border-rose-200 dark:border-rose-950 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-800 font-semibold gap-2 shadow-xs"
+                >
+                  <RotateCcw className="size-4" />
+                  Minta Revisi
+                </Button>
 
-                    <Button
-                      type="button"
-                      onClick={() => setApproveDialogOpen(true)}
-                      className="h-11 rounded-xl text-xs font-bold gap-2 bg-emerald-600 text-white hover:bg-emerald-700 shadow-md"
-                    >
-                      <CheckCircle2 className="size-4" /> Setujui Desain (ACC)
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+                <Button
+                  type="button"
+                  size="lg"
+                  onClick={() => setApproveDialogOpen(true)}
+                  disabled={isApproved || approveMutation.isPending}
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-2 shadow-sm shadow-emerald-600/20"
+                >
+                  <CheckCircle2 className="size-4" />
+                  {isApproved ? "Telah Disetujui" : "Setujui (ACC)"}
+                </Button>
+              </div>
+            </Card>
           </div>
         </div>
       </main>
 
-      {/* 3. FOOTER */}
-      <footer className="border-t bg-background py-6 px-4 text-center text-xs text-muted-foreground mt-auto">
-        <p className="font-semibold text-foreground">
-          ERP Konveksi Studio Indonesia
-        </p>
-        <p className="mt-1">
-          Sistem Manajemen Produksi &amp; Persetujuan Desain Terpadu.
-        </p>
-      </footer>
-
-      {/* MODAL APPROVAL CONFIRMATION */}
+      {/* 3. MODAL / SHEET APPROVE */}
       <Sheet open={approveDialogOpen} onOpenChange={setApproveDialogOpen}>
-        <SheetContent
-          side="right"
-          className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0"
-        >
-          <div className="flex flex-col h-full w-full">
-            <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
-              <SheetTitle className="flex items-center gap-2 text-base font-semibold text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="size-5" />
-                Setujui Desain untuk Produksi
-              </SheetTitle>
-              <SheetDescription className="text-xs">
-                Dengan menyetujui desain ini, Anda mengonfirmasi bahwa posisi
-                sablon, warna, dan tata letak sudah sesuai untuk dicetak.
-              </SheetDescription>
-            </SheetHeader>
+        <SheetContent side="right" className="w-full sm:max-w-lg">
+          <SheetHeader>
+            <SheetTitle className="flex items-center gap-2 text-emerald-600">
+              <CheckCircle2 className="size-5" />
+              Konfirmasi Persetujuan Desain (ACC)
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              Dengan menyetujui desain ini, Anda memberikan instruksi kepada tim
+              pabrik untuk memulai produksi cetak sablon &amp; jahitan.
+            </SheetDescription>
+          </SheetHeader>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+          <div className="py-6 space-y-4 text-xs">
+            <div className="space-y-2">
+              <label className="font-semibold text-foreground block">
+                Catatan Tambahan (Opsional)
+              </label>
               <Textarea
-                placeholder="Catatan persetujuan tambahan (opsional)..."
+                placeholder="Contoh: Desain sudah sesuai, warna sablon putih tajam. Silakan lanjut cetak."
                 value={approvalNotes}
                 onChange={(e) => setApprovalNotes(e.target.value)}
-                className="rounded-xl text-xs min-h-[80px]"
+                className="min-h-[120px] rounded-xl text-xs"
               />
             </div>
-
-            <SheetFooter className="p-6 pt-4 border-t border-border bg-background shrink-0 flex-col-reverse sm:flex-row gap-2 justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setApproveDialogOpen(false)}
-                className="h-9 rounded-xl text-xs font-semibold px-4"
-              >
-                Batal
-              </Button>
-              <Button
-                type="button"
-                disabled={approveMutation.isPending}
-                onClick={handleApproveSubmit}
-                className="h-9 rounded-xl text-xs font-semibold px-4 gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
-              >
-                {approveMutation.isPending ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="size-4" />
-                )}
-                Ya, Saya Setuju (ACC)
-              </Button>
-            </SheetFooter>
           </div>
+
+          <SheetFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setApproveDialogOpen(false)}
+              className="rounded-xl text-xs"
+            >
+              Batal
+            </Button>
+            <Button
+              onClick={handleApproveSubmit}
+              disabled={approveMutation.isPending}
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-2"
+            >
+              {approveMutation.isPending ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="size-3.5" />
+              )}
+              Proses ACC Desain
+            </Button>
+          </SheetFooter>
         </SheetContent>
       </Sheet>
 
-      {/* MODAL REVISION REQUEST */}
+      {/* 4. MODAL / SHEET REVISION */}
       <Sheet open={revisionDialogOpen} onOpenChange={setRevisionDialogOpen}>
-        <SheetContent
-          side="right"
-          className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0"
-        >
-          <div className="flex flex-col h-full w-full">
-            <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
-              <SheetTitle className="flex items-center gap-2 text-base font-semibold text-rose-600 dark:text-rose-400">
-                <MessageSquare className="size-5" />
-                Tuliskan Catatan Revisi Desain
-              </SheetTitle>
-              <SheetDescription className="text-xs">
-                Jelaskan bagian desain yang perlu diubah oleh tim desainer kami
-                secara detail.
-              </SheetDescription>
-            </SheetHeader>
+        <SheetContent side="right" className="w-full sm:max-w-lg">
+          <SheetHeader>
+            <SheetTitle className="flex items-center gap-2 text-rose-600">
+              <RotateCcw className="size-5" />
+              Permintaan Revisi Desain
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              Tuliskan detail perubahan warna, posisi artwork, atau komponen yang
+              perlu disesuaikan oleh tim desainer.
+            </SheetDescription>
+          </SheetHeader>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+          <div className="py-6 space-y-4 text-xs">
+            <div className="space-y-2">
+              <label className="font-semibold text-foreground block">
+                Detail Catatan Revisi <span className="text-rose-500">*</span>
+              </label>
               <Textarea
-                placeholder="Contoh: Mohon perbesar logo di bagian dada 2cm dan ganti warna tulisan menjadi putih..."
+                placeholder="Tuliskan posisi atau warna yang ingin diubah. Contoh: Posisi logo di dada sebelah kiri dinaikkan 2 cm, dan warna huruf diubah menjadi merah hati."
                 value={revisionNotes}
                 onChange={(e) => setRevisionNotes(e.target.value)}
-                className="rounded-xl text-xs min-h-[100px]"
+                className="min-h-[140px] rounded-xl text-xs"
               />
             </div>
-
-            <SheetFooter className="p-6 pt-4 border-t border-border bg-background shrink-0 flex-col-reverse sm:flex-row gap-2 justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setRevisionDialogOpen(false)}
-                className="rounded-xl text-xs font-semibold h-9 px-4"
-              >
-                Batal
-              </Button>
-              <Button
-                type="button"
-                disabled={revisionMutation.isPending || !revisionNotes.trim()}
-                onClick={handleRevisionSubmit}
-                className="rounded-xl text-xs font-semibold h-9 px-4 gap-2 bg-rose-600 hover:bg-rose-700 text-white"
-              >
-                {revisionMutation.isPending ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <RotateCcw className="size-4" />
-                )}
-                Kirim Permintaan Revisi
-              </Button>
-            </SheetFooter>
           </div>
+
+          <SheetFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setRevisionDialogOpen(false)}
+              className="rounded-xl text-xs"
+            >
+              Batal
+            </Button>
+            <Button
+              onClick={handleRevisionSubmit}
+              disabled={revisionMutation.isPending}
+              className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs gap-2"
+            >
+              {revisionMutation.isPending ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <MessageSquare className="size-3.5" />
+              )}
+              Kirim Catatan Revisi
+            </Button>
+          </SheetFooter>
         </SheetContent>
       </Sheet>
     </div>

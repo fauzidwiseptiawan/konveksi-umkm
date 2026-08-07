@@ -56,13 +56,11 @@ export function ComboboxSelect({
   );
 
   const selectedDisplayText = selectedOption
-    ? selectedOption.sublabel
-      ? `${selectedOption.label} (${selectedOption.sublabel})`
-      : selectedOption.label
+    ? selectedOption.label
     : placeholder;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen} modal={true}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
@@ -78,18 +76,11 @@ export function ComboboxSelect({
         >
           <span
             className="truncate text-left min-w-0 flex-1 mr-2"
-            title={selectedOption ? selectedDisplayText : undefined}
+            title={selectedOption ? selectedOption.label : undefined}
           >
             {selectedOption ? (
-              <span className="inline-flex items-center gap-1.5 min-w-0 max-w-full truncate">
-                <span className="font-semibold text-foreground truncate min-w-0 shrink">
-                  {selectedOption.label}
-                </span>
-                {selectedOption.sublabel && (
-                  <span className="text-[11px] text-muted-foreground truncate shrink-0">
-                    ({selectedOption.sublabel})
-                  </span>
-                )}
+              <span className="font-semibold text-foreground truncate block min-w-0">
+                {selectedOption.label}
               </span>
             ) : (
               placeholder
@@ -99,19 +90,26 @@ export function ComboboxSelect({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-(--radix-popover-trigger-width) min-w-70 max-w-[calc(100vw-2rem)] p-0 shadow-lg rounded-xl overflow-hidden border border-border"
+        className="w-(--radix-popover-trigger-width) min-w-70 max-w-[calc(100vw-2rem)] p-0 shadow-lg rounded-xl overflow-hidden border border-border z-50 pointer-events-auto"
         align="start"
+        style={{ pointerEvents: "auto" }}
+        onWheel={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
       >
         <Command className="w-full">
           <CommandInput
             placeholder={searchPlaceholder}
             className="text-xs h-9"
           />
-          <CommandList className="max-h-60 p-1">
+          <CommandList
+            className="max-h-60 overflow-y-auto p-1 pointer-events-auto touch-pan-y"
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+          >
             <CommandEmpty className="py-4 text-center text-xs text-muted-foreground">
               {emptyText}
             </CommandEmpty>
-            <CommandGroup>
+            <CommandGroup className="w-full">
               {options.map((option) => {
                 const isSelected = value === option.value;
                 const searchString =
@@ -126,25 +124,25 @@ export function ComboboxSelect({
                       setOpen(false);
                     }}
                     className={cn(
-                      "text-xs flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-colors my-0.5 min-w-0",
+                      "text-xs flex items-center justify-between w-full px-2.5 py-1.5 rounded-md cursor-pointer transition-colors my-0 select-none [&>svg:last-child]:hidden",
                       isSelected
                         ? "bg-primary/10 text-primary font-semibold"
-                        : "hover:bg-accent",
+                        : "hover:bg-accent/80",
                     )}
                   >
-                    <div className="flex flex-col min-w-0 flex-1 pr-2">
+                    <div className="flex flex-col flex-1 min-w-0 pr-2">
                       <span className="font-medium text-foreground whitespace-normal wrap-break-word leading-tight">
                         {option.label}
                       </span>
                       {option.sublabel && (
-                        <span className="text-[10px] text-muted-foreground whitespace-normal wrap-break-word mt-0.5">
+                        <span className="text-[10px] text-muted-foreground whitespace-normal wrap-break-word mt-0.5 leading-tight">
                           {option.sublabel}
                         </span>
                       )}
                     </div>
                     <Check
                       className={cn(
-                        "size-3.5 shrink-0 text-primary transition-opacity ml-2.5",
+                        "size-3.5 shrink-0 text-primary transition-opacity ml-auto self-center",
                         isSelected ? "opacity-100" : "opacity-0",
                       )}
                     />

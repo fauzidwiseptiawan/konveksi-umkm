@@ -49,7 +49,8 @@ Gunakan tombol **Authorize** di atas untuk memasukkan JWT Access Token dari endp
       },
       "bearer",
     )
-    .addTag("Authentication", "Endpoint Autentikasi, Register, Login, Refresh Token, Reset Password & Profile")
+    .addTag("Authentication - Staff", "Endpoint Autentikasi, Login, Reset Password & Profile untuk Staff & Admin Konveksi")
+    .addTag("Authentication - Customer", "Endpoint Autentikasi, Register, Login, Email Verification & Reset Password untuk Pelanggan / Customer")
     .addTag("Users", "Manajemen Akun Pengguna, Profil & Hak Peran Operasional")
     .addTag("Roles & Permissions", "Manajemen Role-Based Access Control (RBAC) & Hak Akses User")
     .addTag("Customers", "Manajemen Data Pelanggan / Client Konveksi")
@@ -62,6 +63,8 @@ Gunakan tombol **Authorize** di atas untuk memasukkan JWT Access Token dari endp
     .addTag("Stock Movements", "Manajemen Pergerakan & Histori Stok Bahan (In, Out, Waste)")
     .addTag("Production Logs", "Tracking Tahap Produksi & Log Operasional Pabrik")
     .addTag("System Settings", "Pengaturan Profil Konveksi, Rekening, NPWP, & Preferensi Sistem")
+    .addTag("Customer Dashboard", "Endpoint Portal & Dashboard Pelanggan (Profil, Order Saya, Chat Konsultasi, & Approval/Revisi Desain Public)")
+    .addTag("Realtime Chat & CS", "Endpoint Manajemen Percakapan & Chat Realtime Customer Service (Staff CS)")
     .addTag("Reports & Analytics", "Dashboard 4 Pilar (Eksekutif, Produksi, Inventori, Penjualan, Keuangan AR Aging)")
     .addTag("Health & Infrastructure Check", "Pengecekan Kesehatan Server & Koneksi Database")
     .build();

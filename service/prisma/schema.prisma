@@ -11,26 +11,47 @@ datasource db {
 // ============================================================
 
 model User {
-  id              String    @id @default(uuid())
-  name            String    @db.VarChar(100)
-  email           String    @unique @db.VarChar(255)
-  passwordHash    String    @map("password_hash")
-  emailVerifiedAt DateTime? @map("email_verified_at")
-  isActive        Boolean   @default(true) @map("is_active")
-  avatarUrl       String?   @map("avatar_url") @db.VarChar(255)
-  phoneNumber     String?   @map("phone_number") @db.VarChar(20)
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
+  id                 String     @id @default(uuid())
+  name               String     @db.VarChar(100)
+  email              String     @unique @db.VarChar(255)
+  passwordHash       String     @map("password_hash")
+  emailVerifiedAt    DateTime?  @map("email_verified_at")
+  status             UserStatus @default(ACTIVE)
+  isActive           Boolean    @default(true) @map("is_active")
+  avatarUrl          String?    @map("avatar_url") @db.VarChar(255)
+  phoneNumber        String?    @map("phone_number") @db.VarChar(20)
+  chatStatus         ChatStatus @default(OFFLINE) @map("chat_status")
+  maxConcurrentChats Int        @default(5) @map("max_concurrent_chats")
+  createdById        String?    @map("created_by_id")
+  createdAt          DateTime   @default(now()) @map("created_at")
+  updatedAt          DateTime   @updatedAt @map("updated_at")
 
   // Relations
+  createdBy               User?                    @relation("UserCreatedUsers", fields: [createdById], references: [id], onDelete: SetNull)
+  createdUsers            User[]                   @relation("UserCreatedUsers")
   roles                   Role[]                   @relation("UserRoles")
   refreshTokens           RefreshToken[]
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
   auditLogs               AuditLog[]
   productionLogs          ProductionLog[]
+  assignedConversations   Conversation[]           @relation("AssignedStaffConversations")
+  sentForwards            ConversationForward[]    @relation("ForwardedByStaff")
+  receivedForwards        ConversationForward[]    @relation("ForwardedToStaff")
 
   @@map("users")
+}
+
+enum UserStatus {
+  PENDING_ACTIVATION
+  ACTIVE
+  SUSPENDED
+}
+
+enum ChatStatus {
+  ONLINE
+  OFFLINE
+  BUSY
 }
 
 // ============================================================
@@ -146,23 +167,164 @@ model AuditLog {
 // ============================================================
 
 model Customer {
-  id        String    @id @default(uuid())
-  name      String    @db.VarChar(150)
-  phone     String    @db.VarChar(20)
-  email     String?   @db.VarChar(255)
-  address   String?   @db.Text
-  photoUrl  String?   @map("photo_url") @db.VarChar(255)
-  npwp      String?   @db.VarChar(30)
-  notes     String?   @db.Text
-  deletedAt DateTime? @map("deleted_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  id              String    @id @default(uuid())
+  name            String    @db.VarChar(150)
+  phone           String    @db.VarChar(20)
+  email           String?   @unique @db.VarChar(255)
+  passwordHash    String?   @map("password_hash")
+  emailVerifiedAt DateTime? @map("email_verified_at")
+  isActive        Boolean   @default(true) @map("is_active")
+  address         String?   @db.Text
+  photoUrl        String?   @map("photo_url") @db.VarChar(255)
+  npwp            String?   @db.VarChar(30)
+  notes           String?   @db.Text
+  deletedAt       DateTime? @map("deleted_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
 
   // Relations
-  orders Order[]
+  orders                  Order[]
+  refreshTokens           CustomerRefreshToken[]
+  emailVerificationTokens CustomerEmailVerificationToken[]
+  passwordResetTokens     CustomerPasswordResetToken[]
+  conversations           Conversation[]
 
   @@index([name])
   @@map("customers")
+}
+
+model CustomerRefreshToken {
+  id         String    @id @default(uuid())
+  customerId String    @map("customer_id")
+  tokenHash  String    @map("token_hash") @db.VarChar(255)
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@index([customerId])
+  @@map("customer_refresh_tokens")
+}
+
+model CustomerEmailVerificationToken {
+  id         String    @id @default(uuid())
+  customerId String    @map("customer_id")
+  tokenHash  String    @map("token_hash") @db.VarChar(255)
+  expiresAt  DateTime  @map("expires_at")
+  usedAt     DateTime? @map("used_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@index([customerId])
+  @@map("customer_email_verification_tokens")
+}
+
+model CustomerPasswordResetToken {
+  id         String    @id @default(uuid())
+  customerId String    @map("customer_id")
+  tokenHash  String    @map("token_hash") @db.VarChar(255)
+  expiresAt  DateTime  @map("expires_at")
+  usedAt     DateTime? @map("used_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@index([customerId])
+  @@map("customer_password_reset_tokens")
+}
+
+// ============================================================
+// DOMAIN: Realtime Chat (Staf CS ↔ Pelanggan)
+// ============================================================
+
+model Conversation {
+  id              String             @id @default(uuid())
+  customerId      String             @map("customer_id")
+  assignedStaffId String?            @map("assigned_staff_id")
+  status          ConversationStatus @default(QUEUED)
+  lastMessageAt   DateTime           @default(now()) @map("last_message_at")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+
+  // Relations
+  customer      Customer              @relation(fields: [customerId], references: [id])
+  assignedStaff User?                 @relation("AssignedStaffConversations", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  messages      Message[]
+  forwards      ConversationForward[]
+  createdOrders Order[]               @relation("ConversationCreatedOrders")
+
+  @@index([customerId])
+  @@index([assignedStaffId])
+  @@index([status])
+  @@map("conversations")
+}
+
+enum ConversationStatus {
+  QUEUED
+  ASSIGNED
+  CLOSED
+}
+
+model Message {
+  id             String            @id @default(uuid())
+  conversationId String            @map("conversation_id")
+  senderType     MessageSenderType @map("sender_type")
+  senderId       String?           @map("sender_id")
+  content        String            @db.Text
+  orderId        String?           @map("order_id")
+  attachmentUrl  String?           @map("attachment_url") @db.VarChar(255)
+  readAt         DateTime?         @map("read_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+
+  // Relations
+  conversation  Conversation          @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  referencedOrder Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  forwards      ConversationForward[]
+  createdOrders Order[]               @relation("MessageCreatedOrders")
+
+  @@index([conversationId])
+  @@index([orderId])
+  @@map("messages")
+}
+
+enum MessageSenderType {
+  STAFF
+  CUSTOMER
+  SYSTEM
+}
+
+model ConversationForward {
+  id             String        @id @default(uuid())
+  conversationId String        @map("conversation_id")
+  messageId      String?       @map("message_id")
+  forwardedById  String        @map("forwarded_by_id")
+  forwardedToId  String        @map("forwarded_to_id")
+  note           String?       @db.Text
+  status         ForwardStatus @default(PENDING)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message      Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  forwardedBy  User         @relation("ForwardedByStaff", fields: [forwardedById], references: [id])
+  forwardedTo  User         @relation("ForwardedToStaff", fields: [forwardedToId], references: [id])
+
+  @@index([conversationId])
+  @@index([forwardedById])
+  @@index([forwardedToId])
+  @@map("conversation_forwards")
+}
+
+enum ForwardStatus {
+  PENDING
+  ACKNOWLEDGED
+  RESOLVED
 }
 
 // ============================================================
@@ -261,6 +423,8 @@ model Order {
   materialStandard          String?  @map("material_standard") @db.VarChar(100)
   dpPercentage              Int?     @map("dp_percentage")
   deadline        DateTime?
+  createdFromConversationId String?  @map("created_from_conversation_id")
+  createdFromMessageId      String?  @map("created_from_message_id")
   orderedAt       DateTime    @default(now()) @map("ordered_at")
   deliveredAt     DateTime?   @map("delivered_at")
   deletedAt       DateTime?   @map("deleted_at")
@@ -268,12 +432,15 @@ model Order {
   updatedAt       DateTime    @updatedAt @map("updated_at")
 
   // Relations
-  customer       Customer        @relation(fields: [customerId], references: [id])
-  items          OrderItem[]
-  invoice        Invoice?
-  design         Design?
-  productionLogs ProductionLog[]
-  stockMovements StockMovement[]
+  customer                 Customer        @relation(fields: [customerId], references: [id])
+  items                    OrderItem[]
+  invoice                  Invoice?
+  design                   Design?
+  productionLogs           ProductionLog[]
+  stockMovements           StockMovement[]
+  createdFromConversation Conversation?   @relation("ConversationCreatedOrders", fields: [createdFromConversationId], references: [id], onDelete: SetNull)
+  createdFromMessage      Message?        @relation("MessageCreatedOrders", fields: [createdFromMessageId], references: [id], onDelete: SetNull)
+  chatMessagesReferencing  Message[]
 
   @@index([customerId])
   @@index([status])
