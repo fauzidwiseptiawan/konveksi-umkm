@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 export interface CustomerProfile {
   id: string;
@@ -13,35 +14,44 @@ interface CustomerAuthState {
   customer: CustomerProfile | null;
   accessToken: string | null;
   isAuthenticated: boolean;
-  isLoading: boolean;
+  isHydrated: boolean;
 
   setAuth: (customer: CustomerProfile, accessToken: string) => void;
   setAccessToken: (token: string) => void;
   setCustomer: (customer: CustomerProfile) => void;
-  setLoading: (loading: boolean) => void;
+  setHydrated: (hydrated: boolean) => void;
   logout: () => void;
 }
 
-export const useCustomerAuthStore = create<CustomerAuthState>((set) => ({
-  customer: null,
-  accessToken: null,
-  isAuthenticated: false,
-  isLoading: true,
-
-  setAuth: (customer, accessToken) =>
-    set({ customer, accessToken, isAuthenticated: true, isLoading: false }),
-
-  setAccessToken: (accessToken) => set({ accessToken }),
-
-  setCustomer: (customer) => set({ customer }),
-
-  setLoading: (isLoading) => set({ isLoading }),
-
-  logout: () =>
-    set({
+export const useCustomerAuthStore = create<CustomerAuthState>()(
+  persist(
+    (set) => ({
       customer: null,
       accessToken: null,
       isAuthenticated: false,
-      isLoading: false,
+      isHydrated: false,
+
+      setAuth: (customer, accessToken) => set({ customer, accessToken, isAuthenticated: true, isHydrated: true }),
+
+      setAccessToken: (accessToken) => set({ accessToken }),
+
+      setCustomer: (customer) => set({ customer }),
+
+      setHydrated: (isHydrated) => set({ isHydrated }),
+
+      logout: () =>
+        set({
+          customer: null,
+          accessToken: null,
+          isAuthenticated: false,
+          isHydrated: true,
+        }),
     }),
-}));
+    {
+      name: "customer-auth-storage",
+      onRehydrateStorage: () => (state) => {
+        state?.setHydrated(true);
+      },
+    },
+  ),
+);

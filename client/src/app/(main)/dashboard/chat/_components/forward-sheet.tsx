@@ -1,25 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { useEffect, useState } from "react";
+import { Loader2, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Loader2, Share2 } from "lucide-react";
+import { chatService } from "@/services/chat.service";
+import { userService } from "@/services/user.service";
+import type { UserItem } from "@/types/user.types";
 
 interface ForwardSheetProps {
   open: boolean;
@@ -29,16 +19,29 @@ interface ForwardSheetProps {
   onSuccess?: () => void;
 }
 
-export function ForwardSheet({
-  open,
-  onOpenChange,
-  conversationId,
-  messageId,
-  onSuccess,
-}: ForwardSheetProps) {
+export function ForwardSheet({ open, onOpenChange, conversationId, messageId, onSuccess }: ForwardSheetProps) {
+  const [staffList, setStaffList] = useState<UserItem[]>([]);
   const [toStaffId, setToStaffId] = useState("");
   const [note, setNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingStaff, setIsLoadingStaff] = useState(false);
+
+  useEffect(() => {
+    async function fetchStaff() {
+      if (!open) return;
+      setIsLoadingStaff(true);
+      try {
+        const res = await chatService.getAvailableStaff();
+        const list = res.data || res || [];
+        setStaffList(list as any);
+      } catch (err) {
+        console.error("Failed to load staff list:", err);
+      } finally {
+        setIsLoadingStaff(false);
+      }
+    }
+    fetchStaff();
+  }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,18 +49,16 @@ export function ForwardSheet({
 
     setIsSubmitting(true);
     try {
-      const res = await fetch(`http://localhost:5000/conversations/${conversationId}/forwards`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messageId, toStaffId, note }),
+      await chatService.createForward(conversationId, {
+        messageId,
+        toStaffId,
+        note,
       });
 
-      if (res.ok) {
-        onOpenChange(false);
-        setNote("");
-        setToStaffId("");
-        onSuccess?.();
-      }
+      onOpenChange(false);
+      setNote("");
+      setToStaffId("");
+      onSuccess?.();
     } catch (err) {
       console.error("Failed to forward chat context:", err);
     } finally {
@@ -67,10 +68,7 @@ export function ForwardSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-full sm:max-w-lg md:max-w-xl flex flex-col h-full p-0 gap-0"
-      >
+      <SheetContent side="right" className="w-full sm:max-w-lg md:max-w-xl flex flex-col h-full p-0 gap-0">
         <form onSubmit={handleSubmit} className="flex flex-col h-full w-full">
           {/* ZONA 1: FIXED HEADER */}
           <SheetHeader className="p-6 pb-4 border-b border-border bg-background shrink-0">
@@ -79,7 +77,8 @@ export function ForwardSheet({
               Forward Konteks Chat (Catatan Internal)
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground">
-              Teruskan pesan atau konteks obrolan ini ke staf lain (misal Tim Desain atau Admin Gudang) sebagai catatan internal. Pelanggan **tidak akan melihat** catatan ini.
+              Teruskan pesan atau konteks obrolan ini ke staf lain (misal Tim Desain atau Admin Gudang) sebagai catatan
+              internal. Pelanggan **tidak akan melihat** catatan ini.
             </SheetDescription>
           </SheetHeader>
 
@@ -89,12 +88,15 @@ export function ForwardSheet({
               <Label className="text-xs font-semibold">Staf Tujuan Forward</Label>
               <Select value={toStaffId} onValueChange={setToStaffId}>
                 <SelectTrigger className="h-10 text-xs">
-                  <SelectValue placeholder="Pilih staf tujuan..." />
+                  <SelectValue placeholder={isLoadingStaff ? "Memuat staf..." : "Pilih staf tujuan..."} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="staff-gudang-id">Admin Gudang (Cek Bahan)</SelectItem>
-                  <SelectItem value="staff-desain-id">Tim Desain (Cek Mockup)</SelectItem>
-                  <SelectItem value="manajer-produksi-id">Manajer Produksi (Cek Antrian)</SelectItem>
+                  {staffList.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.name} ({s.email})
+                    </SelectItem>
+                  ))}
+                  {staffList.length === 0 && <SelectItem value="staff-default">Tim Staf Internal</SelectItem>}
                 </SelectContent>
               </Select>
             </div>
@@ -112,11 +114,7 @@ export function ForwardSheet({
 
           {/* ZONA 3: FIXED FOOTER */}
           <SheetFooter className="p-6 pt-4 border-t border-border bg-background shrink-0 flex-col-reverse sm:flex-row gap-2 justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Batal
             </Button>
             <Button type="submit" disabled={isSubmitting || !toStaffId}>

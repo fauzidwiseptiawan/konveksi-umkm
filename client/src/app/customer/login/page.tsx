@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCustomerAuthStore } from "@/stores/customer-auth.store";
+import { apiClient } from "@/services/api-client";
 
 export default function CustomerLoginPage() {
   const router = useRouter();
@@ -24,18 +25,14 @@ export default function CustomerLoginPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5000/auth/customer/login", {
+      const json = await apiClient<any>("/auth/customer/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
+        skipAuth: true,
       });
 
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.message || "Gagal masuk ke akun pelanggan");
-      }
-
-      setAuth(json.customer || json.data?.customer, json.accessToken || json.data?.accessToken);
+      const payload = json.data || json;
+      setAuth(payload.customer, payload.accessToken);
       router.push("/customer");
     } catch (err: any) {
       setError(err.message || "Terjadi kesalahan saat login");
@@ -97,11 +94,7 @@ export default function CustomerLoginPage() {
             </div>
 
             <Button type="submit" className="w-full h-10 font-bold" disabled={isLoading}>
-              {isLoading ? (
-                <Loader2 className="size-4 animate-spin mr-2" />
-              ) : (
-                <ArrowRight className="size-4 mr-2" />
-              )}
+              {isLoading ? <Loader2 className="size-4 animate-spin mr-2" /> : <ArrowRight className="size-4 mr-2" />}
               Masuk Pelanggan
             </Button>
           </form>

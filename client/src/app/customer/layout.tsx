@@ -3,17 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import {
-  LayoutDashboard,
-  Package,
-  MessageSquare,
-  User,
-  LogOut,
-  Menu,
-  X,
-  Shirt,
-  Bell,
-} from "lucide-react";
+import { LayoutDashboard, Package, MessageSquare, User, LogOut, Menu, X, Shirt, Bell, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -53,7 +43,7 @@ const CUSTOMER_NAV_ITEMS = [
 export default function CustomerLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { customer, logout } = useCustomerAuthStore();
+  const { customer, accessToken, isHydrated, logout } = useCustomerAuthStore();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   // Check auth bypass / public pages like login/register/designs review
@@ -62,8 +52,22 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
     pathname.includes("/customer/register") ||
     pathname.includes("/customer/designs");
 
+  useEffect(() => {
+    if (isHydrated && !isBypassPage && !accessToken) {
+      router.push("/customer/login");
+    }
+  }, [isHydrated, isBypassPage, accessToken, router]);
+
   if (isBypassPage) {
     return <div className="min-h-screen bg-background">{children}</div>;
+  }
+
+  if (!isHydrated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
   const handleLogout = () => {
@@ -81,9 +85,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
             <Shirt className="size-5" />
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-sm leading-tight tracking-tight">
-              Portal Pelanggan
-            </span>
+            <span className="font-bold text-sm leading-tight tracking-tight">Portal Pelanggan</span>
             <span className="text-[11px] text-muted-foreground">Konveksi Jaya</span>
           </div>
         </div>
@@ -121,9 +123,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col overflow-hidden">
-                <span className="text-xs font-semibold truncate">
-                  {customer?.name || "Pelanggan"}
-                </span>
+                <span className="text-xs font-semibold truncate">{customer?.name || "Pelanggan"}</span>
                 <span className="text-[10px] text-muted-foreground truncate">
                   {customer?.email || "pelanggan@example.com"}
                 </span>
@@ -236,9 +236,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
         </header>
 
         {/* Content Body */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-          {children}
-        </main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">{children}</main>
       </div>
     </div>
   );

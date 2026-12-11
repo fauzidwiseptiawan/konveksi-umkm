@@ -12,6 +12,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from "@nestjs/swagger";
 import { CustomerAuthGuard } from "../../common/guards/customer-auth.guard";
 import { CurrentCustomer } from "../../common/decorators/current-customer.decorator";
+import { Public } from "../../common/decorators/public.decorator";
 import { MeService } from "./me.service";
 
 @ApiTags("Customer Dashboard")

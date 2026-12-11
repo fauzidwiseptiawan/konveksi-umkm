@@ -25,6 +25,15 @@ import { ChatService } from "./chat.service";
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
+  @Get("staff")
+  @HttpCode(HttpStatus.OK)
+  @Permissions(PERMISSIONS.CHAT.VIEW, PERMISSIONS.CHAT.HANDLE, PERMISSIONS.CHAT.FORWARD)
+  @ApiOperation({ summary: "Ambil daftar staf internal yang tersedia untuk forward chat" })
+  @ApiResponse({ status: 200, description: "Daftar staf berhasil diambil" })
+  async getAvailableStaff() {
+    return this.chatService.getAvailableStaff();
+  }
+
   @Get()
   @HttpCode(HttpStatus.OK)
   @Permissions(PERMISSIONS.CHAT.VIEW, PERMISSIONS.CHAT.HANDLE)

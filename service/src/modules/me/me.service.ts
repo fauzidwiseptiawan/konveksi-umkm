@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from "@nestjs/common";
 import { PrismaService } from "../../database/prisma.service";
 
 @Injectable()
@@ -6,6 +6,10 @@ export class MeService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getMyProfile(customerId: string) {
+    if (!customerId || typeof customerId !== "string") {
+      throw new BadRequestException("Customer ID is required");
+    }
+
     const customer = await this.prisma.customer.findUnique({
       where: { id: customerId },
       select: {
@@ -32,6 +36,10 @@ export class MeService {
     customerId: string,
     data: { name?: string; phone?: string; address?: string; photoUrl?: string },
   ) {
+    if (!customerId || typeof customerId !== "string") {
+      throw new BadRequestException("Customer ID is required");
+    }
+
     return this.prisma.customer.update({
       where: { id: customerId },
       data,
@@ -48,6 +56,18 @@ export class MeService {
   }
 
   async getMyOrders(customerId: string, page = 1, limit = 10) {
+    if (!customerId || typeof customerId !== "string") {
+      return {
+        data: [],
+        meta: {
+          total: 0,
+          page,
+          limit,
+          totalPages: 0,
+        },
+      };
+    }
+
     const skip = (page - 1) * limit;
 
     const [items, total] = await Promise.all([
@@ -89,6 +109,10 @@ export class MeService {
   }
 
   async getMyOrderDetail(customerId: string, orderId: string) {
+    if (!customerId || typeof customerId !== "string") {
+      throw new ForbiddenException("You do not have permission to view this order");
+    }
+
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
       include: {
@@ -126,6 +150,10 @@ export class MeService {
   }
 
   async getOrCreateMyConversation(customerId: string) {
+    if (!customerId || typeof customerId !== "string") {
+      throw new BadRequestException("Customer ID is required");
+    }
+
     // Check if there is an active (non-closed) conversation
     let conversation = await this.prisma.conversation.findFirst({
       where: {
@@ -176,6 +204,16 @@ export class MeService {
   }
 
   async getMyConversationMessages(customerId: string, page = 1, limit = 50) {
+    if (!customerId || typeof customerId !== "string") {
+      return {
+        conversation: null,
+        messages: {
+          data: [],
+          meta: { total: 0, page, limit, totalPages: 0 },
+        },
+      };
+    }
+
     const conversation = await this.getOrCreateMyConversation(customerId);
     const skip = (page - 1) * limit;
 

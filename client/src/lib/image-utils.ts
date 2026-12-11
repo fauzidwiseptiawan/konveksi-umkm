@@ -3,12 +3,12 @@
  */
 
 function getBackendBaseOrigin(): string {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
   try {
     const parsed = new URL(apiUrl);
     return parsed.origin;
   } catch {
-    return "http://localhost:5000";
+    return "http://localhost:3001";
   }
 }
 

@@ -2,20 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  Package,
-  Clock,
-  CheckCircle2,
-  Palette,
-  MessageSquare,
-  ArrowRight,
-  TrendingUp,
-  Loader2,
-} from "lucide-react";
+import { Package, Clock, CheckCircle2, Palette, MessageSquare, ArrowRight, TrendingUp, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCustomerAuthStore } from "@/stores/customer-auth.store";
+import { apiClient } from "@/services/api-client";
 
 interface CustomerOrder {
   id: string;
@@ -28,6 +20,7 @@ interface CustomerOrder {
     product: { name: string };
     quantity: number;
   }>;
+  design?: { id: string; status: string; publicToken?: string };
 }
 
 export default function CustomerDashboardPage() {
@@ -38,13 +31,12 @@ export default function CustomerDashboardPage() {
   useEffect(() => {
     async function fetchMyOrders() {
       try {
-        const res = await fetch("http://localhost:5000/me/orders?limit=5");
-        if (res.ok) {
-          const json = await res.json();
-          setOrders(json.data || json.data?.data || []);
-        }
+        const json = await apiClient<any>("/me/orders?limit=5");
+        const list = Array.isArray(json.data?.data) ? json.data.data : Array.isArray(json.data) ? json.data : [];
+        setOrders(list);
       } catch (err) {
         console.error("Failed to fetch customer orders:", err);
+        setOrders([]);
       } finally {
         setIsLoading(false);
       }
@@ -52,9 +44,13 @@ export default function CustomerDashboardPage() {
     fetchMyOrders();
   }, []);
 
-  const totalOrders = orders.length;
-  const activeOrders = orders.filter((o) => !["DELIVERED", "CANCELLED"].includes(o.status)).length;
-  const completedOrders = orders.filter((o) => o.status === "DELIVERED").length;
+  const safeOrders = Array.isArray(orders) ? orders : [];
+  const totalOrders = safeOrders.length;
+  const activeOrders = safeOrders.filter((o) => !["DELIVERED", "CANCELLED"].includes(o.status)).length;
+  const completedOrders = safeOrders.filter((o) => o.status === "DELIVERED").length;
+  const pendingDesigns = safeOrders.filter(
+    (o) => o.design && ["PENDING_APPROVAL", "SUBMITTED"].includes(o.design.status),
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -68,7 +64,8 @@ export default function CustomerDashboardPage() {
             Selamat Datang, {customer?.name || "Pelanggan"}!
           </h2>
           <p className="text-sm opacity-90 leading-relaxed">
-            Pantau status pengerjaan sablon & konveksi Anda secara real-time, beri persetujuan desain, atau konsultasikan produk baru dengan Staf CS kami.
+            Pantau status pengerjaan sablon & konveksi Anda secara real-time, beri persetujuan desain, atau
+            konsultasikan produk baru dengan Staf CS kami.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <Button asChild variant="secondary" size="sm" className="font-semibold shadow-sm">
@@ -76,7 +73,12 @@ export default function CustomerDashboardPage() {
                 <MessageSquare className="mr-2 size-4" /> Konsultasi & Chat CS
               </Link>
             </Button>
-            <Button asChild variant="outline" size="sm" className="bg-white/10 text-white border-white/20 hover:bg-white/20">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20"
+            >
               <Link href="/customer/orders">
                 <Package className="mr-2 size-4" /> Lihat Semua Pesanan
               </Link>
@@ -129,7 +131,7 @@ export default function CustomerDashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1</div>
+            <div className="text-2xl font-bold">{pendingDesigns}</div>
             <p className="text-xs text-muted-foreground mt-1">Menunggu persetujuan Anda</p>
           </CardContent>
         </Card>
@@ -168,13 +170,13 @@ export default function CustomerDashboardPage() {
             <div className="flex items-center justify-center py-10">
               <Loader2 className="size-6 animate-spin text-primary" />
             </div>
-          ) : orders.length === 0 ? (
+          ) : safeOrders.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
               Belum ada pesanan aktif. Mulai obrolan dengan Staf CS untuk membuat pesanan baru!
             </div>
           ) : (
             <div className="space-y-3">
-              {orders.map((order) => (
+              {safeOrders.map((order) => (
                 <div
                   key={order.id}
                   className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border border-border/50 bg-card/40 hover:bg-muted/40 transition-all gap-4"
@@ -191,7 +193,8 @@ export default function CustomerDashboardPage() {
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {order.items?.map((i) => `${i.product?.name || "Produk"} (${i.quantity} pcs)`).join(", ") || "Detail pesanan"}
+                        {order.items?.map((i) => `${i.product?.name || "Produk"} (${i.quantity} pcs)`).join(", ") ||
+                          "Detail pesanan"}
                       </p>
                     </div>
                   </div>

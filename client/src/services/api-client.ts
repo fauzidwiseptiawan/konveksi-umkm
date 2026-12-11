@@ -1,11 +1,15 @@
 import { useAuthStore } from "@/stores/auth.store";
+import { useCustomerAuthStore } from "@/stores/customer-auth.store";
 import type { ApiErrorResponse, ApiResponse } from "@/types/api.types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1";
 
-// Flag untuk mencegah race condition saat multiple 401 bersamaan
-let isRefreshing = false;
-let refreshPromise: Promise<string | null> | null = null;
+// Flags untuk mencegah race condition refresh token bersamaan
+let isStaffRefreshing = false;
+let staffRefreshPromise: Promise<string | null> | null = null;
+
+let isCustomerRefreshing = false;
+let customerRefreshPromise: Promise<string | null> | null = null;
 
 export class ApiClientError extends Error {
   constructor(
@@ -19,43 +23,86 @@ export class ApiClientError extends Error {
   }
 }
 
-async function refreshAccessToken(): Promise<string | null> {
+async function refreshStaffAccessToken(): Promise<string | null> {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
       method: "POST",
-      credentials: "include", // WAJIB — kirim cookie refreshToken
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
     });
 
     if (!response.ok) {
-      // Refresh gagal — force logout
       useAuthStore.getState().logout();
       return null;
     }
 
     const result = await response.json();
     const newAccessToken = result.data?.accessToken || result.accessToken;
-    useAuthStore.getState().setAccessToken(newAccessToken);
-    return newAccessToken;
+    if (newAccessToken) {
+      useAuthStore.getState().setAccessToken(newAccessToken);
+      return newAccessToken;
+    }
+    useAuthStore.getState().logout();
+    return null;
   } catch {
     useAuthStore.getState().logout();
     return null;
   }
 }
 
-async function handleTokenRefresh(): Promise<string | null> {
-  // Jika sudah ada proses refresh berjalan, tunggu yang sama
-  if (isRefreshing && refreshPromise !== null) {
-    return refreshPromise;
+async function handleStaffRefresh(): Promise<string | null> {
+  if (isStaffRefreshing && staffRefreshPromise !== null) {
+    return staffRefreshPromise;
   }
 
-  isRefreshing = true;
-  refreshPromise = refreshAccessToken().finally(() => {
-    isRefreshing = false;
-    refreshPromise = null;
+  isStaffRefreshing = true;
+  staffRefreshPromise = refreshStaffAccessToken().finally(() => {
+    isStaffRefreshing = false;
+    staffRefreshPromise = null;
   });
 
-  return refreshPromise;
+  return staffRefreshPromise;
+}
+
+async function refreshCustomerAccessToken(): Promise<string | null> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/customer/refresh`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (!response.ok) {
+      useCustomerAuthStore.getState().logout();
+      return null;
+    }
+
+    const result = await response.json();
+    const newAccessToken = result.data?.accessToken || result.accessToken;
+    if (newAccessToken) {
+      useCustomerAuthStore.getState().setAccessToken(newAccessToken);
+      return newAccessToken;
+    }
+    useCustomerAuthStore.getState().logout();
+    return null;
+  } catch {
+    useCustomerAuthStore.getState().logout();
+    return null;
+  }
+}
+
+async function handleCustomerRefresh(): Promise<string | null> {
+  if (isCustomerRefreshing && customerRefreshPromise !== null) {
+    return customerRefreshPromise;
+  }
+
+  isCustomerRefreshing = true;
+  customerRefreshPromise = refreshCustomerAccessToken().finally(() => {
+    isCustomerRefreshing = false;
+    customerRefreshPromise = null;
+  });
+
+  return customerRefreshPromise;
 }
 
 export async function apiClient<T>(
@@ -68,41 +115,76 @@ export async function apiClient<T>(
     ...(customHeaders as Record<string, string>),
   };
 
-  // Jangan set Content-Type untuk FormData (browser otomatis set boundary)
   if (!(restOptions.body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
   }
 
-  // Inject access token dari Zustand store
+  // Cek apakah endpoint untuk Portal Pelanggan (/me atau /auth/customer)
+  const isCustomerRoute = endpoint.startsWith("/me") || endpoint.startsWith("/auth/customer");
+
+  // Inject access token secara STRICT (Customer Route vs Staff Route)
   if (!skipAuth) {
-    const accessToken = useAuthStore.getState().accessToken;
-    if (accessToken) {
-      headers.Authorization = `Bearer ${accessToken}`;
+    const customerToken = useCustomerAuthStore.getState().accessToken;
+    const staffToken = useAuthStore.getState().accessToken;
+
+    const tokenToUse = isCustomerRoute ? customerToken : staffToken;
+
+    if (tokenToUse) {
+      headers.Authorization = `Bearer ${tokenToUse}`;
     }
   }
 
   let response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...restOptions,
     headers,
-    credentials: "include", // WAJIB — agar cookie refreshToken dikirim
+    credentials: "include",
   });
 
   // Auto-refresh jika 401 (token expired)
   if (response.status === 401 && !skipAuth) {
-    const newToken = await handleTokenRefresh();
-    if (newToken) {
-      headers.Authorization = `Bearer ${newToken}`;
-      response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        ...restOptions,
-        headers,
-        credentials: "include",
-      });
-    } else {
-      // Refresh gagal, redirect ke login
-      if (typeof window !== "undefined") {
-        window.location.href = "/auth/login";
+    if (isCustomerRoute) {
+      // Coba refresh token pelanggan dari cookie customer_refreshToken
+      const newCustomerToken = await handleCustomerRefresh();
+      if (newCustomerToken) {
+        headers.Authorization = `Bearer ${newCustomerToken}`;
+        response = await fetch(`${API_BASE_URL}${endpoint}`, {
+          ...restOptions,
+          headers,
+          credentials: "include",
+        });
+      } else {
+        useCustomerAuthStore.getState().logout();
+        const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
+        if (
+          typeof window !== "undefined" &&
+          !currentPath.includes("/customer/login") &&
+          !currentPath.includes("/customer/register")
+        ) {
+          window.location.href = "/customer/login";
+        }
+        const errJson = await response.json().catch(() => ({}));
+        throw new ApiClientError(
+          401,
+          "UNAUTHORIZED",
+          errJson.message || errJson.error?.message || "Sesi login pelanggan telah berakhir",
+        );
       }
-      throw new ApiClientError(401, "UNAUTHORIZED", "Session expired");
+    } else {
+      // Refresh token staf
+      const newStaffToken = await handleStaffRefresh();
+      if (newStaffToken) {
+        headers.Authorization = `Bearer ${newStaffToken}`;
+        response = await fetch(`${API_BASE_URL}${endpoint}`, {
+          ...restOptions,
+          headers,
+          credentials: "include",
+        });
+      } else {
+        if (typeof window !== "undefined" && !window.location.pathname.includes("/auth/login")) {
+          window.location.href = "/auth/login";
+        }
+        throw new ApiClientError(401, "UNAUTHORIZED", "Sesi login staf telah berakhir");
+      }
     }
   }
 
@@ -112,9 +194,9 @@ export async function apiClient<T>(
     const errorBody = result as ApiErrorResponse;
     throw new ApiClientError(
       response.status,
-      errorBody.error.code || "UNKNOWN_ERROR",
-      errorBody.error.message || "Terjadi kesalahan",
-      errorBody.error.details,
+      errorBody.error?.code || "UNKNOWN_ERROR",
+      errorBody.error?.message || result.message || "Terjadi kesalahan",
+      errorBody.error?.details,
     );
   }
 

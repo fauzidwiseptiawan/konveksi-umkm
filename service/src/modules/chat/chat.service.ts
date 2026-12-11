@@ -18,14 +18,28 @@ export class ChatService {
     limit = 20,
   ) {
     const skip = (page - 1) * limit;
-    const canViewAll = user.permissions.includes("chat.view_all");
+    let canViewAll = true;
+    if (user) {
+      if (Array.isArray(user.permissions)) {
+        canViewAll = user.permissions.includes("chat.view_all");
+      } else if (Array.isArray((user as any).roles)) {
+        const roles = (user as any).roles;
+        canViewAll = roles.some((r: any) => {
+          if (r.code === "admin" || r.code === "super_admin") return true;
+          if (Array.isArray(r.permissions)) {
+            return r.permissions.some((p: any) => p.code === "chat.view_all" || p.code === "chat.view");
+          }
+          return false;
+        });
+      }
+    }
 
     const where: any = {};
-    if (status) {
+    if (status && status !== "ALL") {
       where.status = status.toUpperCase();
     }
 
-    if (!canViewAll) {
+    if (!canViewAll && user?.id) {
       where.OR = [
         { assignedStaffId: user.id },
         { status: "QUEUED" },
@@ -324,5 +338,21 @@ export class ChatService {
     });
 
     return { order, systemMessage };
+  }
+
+  async getAvailableStaff() {
+    return this.prisma.user.findMany({
+      where: {
+        isActive: true,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        avatarUrl: true,
+        chatStatus: true,
+      },
+      orderBy: { name: "asc" },
+    });
   }
 }

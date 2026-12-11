@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { apiClient } from "@/services/api-client";
 
 interface OrderItem {
   id: string;
@@ -37,13 +38,12 @@ export default function CustomerOrdersPage() {
   useEffect(() => {
     async function fetchOrders() {
       try {
-        const res = await fetch("http://localhost:5000/me/orders");
-        if (res.ok) {
-          const json = await res.json();
-          setOrders(json.data || json.data?.data || []);
-        }
+        const json = await apiClient<any>("/me/orders");
+        const list = Array.isArray(json.data?.data) ? json.data.data : Array.isArray(json.data) ? json.data : [];
+        setOrders(list);
       } catch (err) {
         console.error("Failed to fetch customer orders:", err);
+        setOrders([]);
       } finally {
         setIsLoading(false);
       }
@@ -51,9 +51,8 @@ export default function CustomerOrdersPage() {
     fetchOrders();
   }, []);
 
-  const filteredOrders = orders.filter((o) =>
-    o.orderNumber.toLowerCase().includes(search.toLowerCase())
-  );
+  const safeOrders = Array.isArray(orders) ? orders : [];
+  const filteredOrders = safeOrders.filter((o) => o.orderNumber?.toLowerCase().includes(search.toLowerCase()));
 
   return (
     <div className="space-y-6">
@@ -125,7 +124,10 @@ export default function CustomerOrdersPage() {
                 {/* Items */}
                 <div className="space-y-2">
                   {order.items?.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between text-xs py-1 border-b border-border/30 last:border-0">
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between text-xs py-1 border-b border-border/30 last:border-0"
+                    >
                       <span className="font-medium">
                         {item.product?.name || "Produk Konveksi"} x {item.quantity} pcs
                       </span>

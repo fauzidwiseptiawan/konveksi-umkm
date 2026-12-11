@@ -1,5 +1,6 @@
 import {
   ArrowUpDown,
+  BarChart3,
   Boxes,
   Calendar,
   CheckSquare,
@@ -98,6 +99,13 @@ export const sidebarItems: NavGroup[] = [
         icon: Kanban,
         permission: "kanban.view",
       },
+      {
+        id: "reports",
+        title: "Laporan & Analitik",
+        url: "/dashboard/reports",
+        icon: BarChart3,
+        permission: ["report.view-executive", "report.view-operational", "report.view-sales"],
+      },
     ],
   },
   {
@@ -176,4 +184,3 @@ export const sidebarItems: NavGroup[] = [
     ],
   },
 ];
-

@@ -346,6 +346,7 @@ export class AuthController {
     const result = await this.authService.customerLogin(dto);
 
     res.cookie("customer_refreshToken", result.refreshTokenPlain, getCookieOptions());
+    res.cookie("customer_access_token", result.accessToken, getCookieOptions());
 
     return {
       accessToken: result.accessToken,
@@ -366,6 +367,7 @@ export class AuthController {
     const result = await this.authService.customerRefresh(refreshToken);
 
     res.cookie("customer_refreshToken", result.newRefreshTokenPlain, getCookieOptions());
+    res.cookie("customer_access_token", result.accessToken, getCookieOptions());
 
     return {
       accessToken: result.accessToken,
@@ -382,6 +384,7 @@ export class AuthController {
     const result = await this.authService.customerLogout(refreshToken);
 
     res.clearCookie("customer_refreshToken", { path: "/" });
+    res.clearCookie("customer_access_token", { path: "/" });
 
     return result;
   }

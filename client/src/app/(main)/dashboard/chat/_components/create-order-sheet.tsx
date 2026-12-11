@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -9,18 +18,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Loader2, ShoppingCart, Check } from "lucide-react";
+import { apiClient } from "@/services/api-client";
+import { chatService } from "@/services/chat.service";
+import { Loader2, ShoppingCart } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface CreateOrderFromChatSheetProps {
   open: boolean;
@@ -39,7 +41,9 @@ export function CreateOrderFromChatSheet({
   messageId,
   onSuccess,
 }: CreateOrderFromChatSheetProps) {
-  const [products, setProducts] = useState<Array<{ id: string; name: string; price: number }>>([]);
+  const [products, setProducts] = useState<
+    Array<{ id: string; name: string; price: number }>
+  >([]);
   const [productId, setProductId] = useState("");
   const [quantity, setQuantity] = useState("50");
   const [sablonTechnique, setSablonTechnique] = useState("DTF Digital");
@@ -50,11 +54,9 @@ export function CreateOrderFromChatSheet({
   useEffect(() => {
     async function fetchProducts() {
       try {
-        const res = await fetch("http://localhost:5000/products");
-        if (res.ok) {
-          const json = await res.json();
-          setProducts(json.data || json.data?.data || []);
-        }
+        const res = await apiClient<any>("/products");
+        const list = res.data || res.data?.data || [];
+        setProducts(list);
       } catch (err) {
         console.error("Failed to fetch products:", err);
       }
@@ -68,23 +70,17 @@ export function CreateOrderFromChatSheet({
 
     setIsSubmitting(true);
     try {
-      const res = await fetch(`http://localhost:5000/conversations/${conversationId}/orders`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messageId,
-          productId,
-          quantity: Number(quantity),
-          sablonTechnique,
-          colorCount: Number(colorCount),
-          notes,
-        }),
+      await chatService.createOrderFromChat(conversationId, {
+        messageId,
+        productId,
+        quantity: Number(quantity),
+        sablonTechnique,
+        colorCount: Number(colorCount),
+        notes,
       });
 
-      if (res.ok) {
-        onOpenChange(false);
-        onSuccess?.();
-      }
+      onOpenChange(false);
+      onSuccess?.();
     } catch (err) {
       console.error("Failed to create order from chat:", err);
     } finally {
@@ -106,14 +102,18 @@ export function CreateOrderFromChatSheet({
               Jadikan Order Resmi dari Chat
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground">
-              Konversi kesepakatan obrolan dengan pelanggan **{customerName || "Pelanggan"}** menjadi pesanan resmi tanpa keluar dari panel chat.
+              Konversi kesepakatan obrolan dengan pelanggan **
+              {customerName || "Pelanggan"}** menjadi pesanan resmi tanpa keluar
+              dari panel chat.
             </SheetDescription>
           </SheetHeader>
 
           {/* ZONA 2: SCROLLABLE BODY */}
           <div className="flex-1 overflow-y-auto p-6 space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Pilih Produk Konveksi</Label>
+              <Label className="text-xs font-semibold">
+                Pilih Produk Konveksi
+              </Label>
               <Select value={productId} onValueChange={setProductId}>
                 <SelectTrigger className="h-10 text-xs">
                   <SelectValue placeholder="Pilih produk..." />
@@ -121,11 +121,14 @@ export function CreateOrderFromChatSheet({
                 <SelectContent>
                   {products.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name} - Rp {Number(p.price).toLocaleString("id-ID")}/pcs
+                      {p.name} - Rp{" "}
+                      {Number(p.price || 0).toLocaleString("id-ID")}/pcs
                     </SelectItem>
                   ))}
                   {products.length === 0 && (
-                    <SelectItem value="default-prod-1">Kaos Combed 30s Custom Sablon</SelectItem>
+                    <SelectItem value="default-prod-1">
+                      Kaos Combed 30s Custom Sablon
+                    </SelectItem>
                   )}
                 </SelectContent>
               </Select>
@@ -133,7 +136,9 @@ export function CreateOrderFromChatSheet({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Jumlah Pesanan (Pcs)</Label>
+                <Label className="text-xs font-semibold">
+                  Jumlah Pesanan (Pcs)
+                </Label>
                 <Input
                   type="number"
                   className="h-10 text-xs"
@@ -146,22 +151,33 @@ export function CreateOrderFromChatSheet({
 
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold">Teknik Sablon</Label>
-                <Select value={sablonTechnique} onValueChange={setSablonTechnique}>
+                <Select
+                  value={sablonTechnique}
+                  onValueChange={setSablonTechnique}
+                >
                   <SelectTrigger className="h-10 text-xs">
                     <SelectValue placeholder="Teknik sablon..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="DTF Digital">DTF Digital Print</SelectItem>
+                    <SelectItem value="DTF Digital">
+                      DTF Digital Print
+                    </SelectItem>
                     <SelectItem value="Plastisol">Sablon Plastisol</SelectItem>
-                    <SelectItem value="Rubber Manual">Sablon Rubber Manual</SelectItem>
-                    <SelectItem value="Bordir Komputer">Bordir Komputer</SelectItem>
+                    <SelectItem value="Rubber Manual">
+                      Sablon Rubber Manual
+                    </SelectItem>
+                    <SelectItem value="Bordir Komputer">
+                      Bordir Komputer
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Jumlah Warna Sablon</Label>
+              <Label className="text-xs font-semibold">
+                Jumlah Warna Sablon
+              </Label>
               <Input
                 type="number"
                 className="h-10 text-xs"
@@ -172,10 +188,12 @@ export function CreateOrderFromChatSheet({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Catatan Khusus Pesanan</Label>
+              <Label className="text-xs font-semibold">
+                Catatan Khusus Pesanan
+              </Label>
               <Textarea
                 placeholder="Misal: Warna kaos hitam 50 pcs (M: 20, L: 20, XL: 10), posisi cetak dada depan A3..."
-                className="min-h-[100px] text-xs"
+                className="min-h-25 text-xs"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />

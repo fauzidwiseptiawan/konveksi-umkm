@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { apiClient } from "@/services/api-client";
 
 export default function CustomerRegisterPage() {
   const router = useRouter();
@@ -26,16 +27,11 @@ export default function CustomerRegisterPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5000/auth/customer/register", {
+      await apiClient<any>("/auth/customer/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, phone, password }),
+        skipAuth: true,
       });
-
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.message || "Pendaftaran gagal");
-      }
 
       setSuccess("Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi akun.");
       setTimeout(() => {
@@ -134,11 +130,7 @@ export default function CustomerRegisterPage() {
             </div>
 
             <Button type="submit" className="w-full h-10 font-bold" disabled={isLoading}>
-              {isLoading ? (
-                <Loader2 className="size-4 animate-spin mr-2" />
-              ) : (
-                <UserPlus className="size-4 mr-2" />
-              )}
+              {isLoading ? <Loader2 className="size-4 animate-spin mr-2" /> : <UserPlus className="size-4 mr-2" />}
               Daftar Akun Baru
             </Button>
           </form>

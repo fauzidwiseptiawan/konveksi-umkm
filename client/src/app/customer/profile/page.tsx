@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCustomerAuthStore } from "@/stores/customer-auth.store";
+import { apiClient } from "@/services/api-client";
 
 export default function CustomerProfilePage() {
   const { customer, setCustomer } = useCustomerAuthStore();
@@ -23,17 +24,13 @@ export default function CustomerProfilePage() {
     setSuccessMsg("");
 
     try {
-      const res = await fetch("http://localhost:5000/me/profile", {
+      const updated = await apiClient<any>("/me/profile", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, phone, address }),
       });
 
-      if (res.ok) {
-        const updated = await res.json();
-        setCustomer(updated);
-        setSuccessMsg("Profil berhasil diperbarui!");
-      }
+      setCustomer(updated.data || updated);
+      setSuccessMsg("Profil berhasil diperbarui!");
     } catch (err) {
       console.error("Failed to update customer profile:", err);
     } finally {
@@ -92,12 +89,7 @@ export default function CustomerProfilePage() {
               <Label className="text-xs font-semibold">Nomor WhatsApp / HP</Label>
               <div className="relative">
                 <Phone className="absolute left-3 top-3 size-4 text-muted-foreground" />
-                <Input
-                  type="tel"
-                  className="pl-9 h-10"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
+                <Input type="tel" className="pl-9 h-10" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
             </div>
 

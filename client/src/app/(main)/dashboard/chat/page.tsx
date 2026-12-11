@@ -1,101 +1,53 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import {
-  Send,
-  MessageSquare,
-  Search,
-  Filter,
-  Share2,
-  ShoppingCart,
-  CheckCircle2,
-  XCircle,
-  Loader2,
-  Package,
-  User,
-  Clock,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { type CSSProperties, useEffect, useState } from "react";
+
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { useIsLg } from "@/hooks/use-lg";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
 import { chatSocketService } from "@/services/chat-socket.service";
+import { type ChatMessageItem, type ConversationItem, chatService } from "@/services/chat.service";
+
+import { ChatConversationList } from "./_components/chat-conversation-list";
+import { ChatProfileDetails } from "./_components/chat-profile-details";
+import { ChatThread } from "./_components/chat-thread";
 import { ForwardSheet } from "./_components/forward-sheet";
 import { CreateOrderFromChatSheet } from "./_components/create-order-sheet";
 
-interface Conversation {
-  id: string;
-  status: string;
-  customer?: {
-    id: string;
-    name: string;
-    phone: string;
-    email?: string;
-    photoUrl?: string;
-  };
-  assignedStaff?: {
-    id: string;
-    name: string;
-  };
-  messages?: Message[];
-  forwards?: Array<{
-    id: string;
-    note?: string;
-    forwardedBy?: { name: string };
-  }>;
-}
-
-interface Message {
-  id: string;
-  senderType: "STAFF" | "CUSTOMER" | "SYSTEM";
-  senderId?: string;
-  content: string;
-  createdAt: string;
-  referencedOrder?: {
-    id: string;
-    orderNumber: string;
-    totalAmount: number;
-  };
-}
-
 export default function StaffChatDashboardPage() {
-  const { accessToken, user } = useAuthStore();
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [activeConversation, setActiveConversation] = useState<Conversation | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [inputText, setInputText] = useState("");
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [isLoading, setIsLoading] = useState(true);
+  const { accessToken } = useAuthStore();
+  const [conversations, setConversations] = useState<ConversationItem[]>([]);
+  const [activeConversation, setActiveConversation] = useState<ConversationItem | null>(null);
+  const [messages, setMessages] = useState<ChatMessageItem[]>([]);
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "OPEN" | "SNOOZED" | "CLOSED">("ALL");
+
+  const [pinnedIds, setPinnedIds] = useState<Set<string>>(new Set());
+  const [snoozedIds, setSnoozedIds] = useState<Set<string>>(new Set());
+  const [tagsMap, setTagsMap] = useState<Record<string, string[]>>({});
+
+  const [showProfile, setShowProfile] = useState(false);
+  const [showThread, setShowThread] = useState(false);
 
   // Sheets state
   const [isForwardOpen, setIsForwardOpen] = useState(false);
   const [isCreateOrderOpen, setIsCreateOrderOpen] = useState(false);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const isLg = useIsLg();
+  const isMobile = useIsMobile();
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  // Fetch Conversations List
+  // Fetch Conversations List from NestJS API
   const fetchConversations = async () => {
     try {
-      const res = await fetch("http://localhost:5000/conversations");
-      if (res.ok) {
-        const json = await res.json();
-        const list = json.data || json.data?.data || [];
-        setConversations(list);
-        if (list.length > 0 && !activeConversation) {
-          setActiveConversation(list[0]);
-        }
+      const res = await chatService.getConversations();
+      const list = res.data || [];
+      setConversations(list);
+      if (list.length > 0 && !activeConversation) {
+        setActiveConversation(list[0]);
       }
     } catch (err) {
       console.error("Failed to fetch conversations:", err);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -108,30 +60,26 @@ export default function StaffChatDashboardPage() {
     const convId = activeConversation?.id;
     if (!convId) return;
 
-    async function fetchMessages() {
+    async function fetchMessages(targetId: string) {
       try {
-        const res = await fetch(`http://localhost:5000/conversations/${convId}/messages`);
-        if (res.ok) {
-          const json = await res.json();
-          setMessages(json.data || json.data?.data || []);
-        }
+        const res = await chatService.getMessages(targetId);
+        setMessages(res.data || []);
       } catch (err) {
         console.error("Failed to fetch messages:", err);
       }
     }
-    fetchMessages();
+    fetchMessages(convId);
   }, [activeConversation?.id]);
 
   // Socket Connection Setup
   useEffect(() => {
     if (!accessToken || !activeConversation?.id) return;
 
-    const socket = chatSocketService.connect(accessToken);
+    const socket = chatSocketService.connect(accessToken || "");
     chatSocketService.joinConversation(activeConversation.id);
 
-    const handleNewMessage = (data: { message: Message }) => {
+    const handleNewMessage = (data: { message: ChatMessageItem }) => {
       setMessages((prev) => [...prev, data.message]);
-      scrollToBottom();
     };
 
     socket.on("message:new", handleNewMessage);
@@ -142,274 +90,157 @@ export default function StaffChatDashboardPage() {
     };
   }, [accessToken, activeConversation?.id]);
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  const handleSendMessage = (content: string, isInternalNote: boolean) => {
+    if (!activeConversation?.id) return;
 
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputText.trim() || !activeConversation?.id) return;
+    if (isInternalNote) {
+      const noteMsg: ChatMessageItem = {
+        id: `note-${Date.now()}`,
+        senderType: "SYSTEM",
+        content: `🔒 [Catatan Internal Staf]: ${content}`,
+        createdAt: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, noteMsg]);
+      return;
+    }
 
-    chatSocketService.sendMessage(activeConversation.id, inputText.trim());
-    setInputText("");
+    chatSocketService.sendMessage(activeConversation.id, content);
+  };
+
+  const handleTogglePin = (convId: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setPinnedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(convId)) next.delete(convId);
+      else next.add(convId);
+      return next;
+    });
+  };
+
+  const handleToggleSnooze = (convId: string) => {
+    setSnoozedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(convId)) next.delete(convId);
+      else next.add(convId);
+      return next;
+    });
+  };
+
+  const handleAddTag = (convId: string, tag: string) => {
+    setTagsMap((prev) => {
+      const existing = prev[convId] || [];
+      if (existing.includes(tag)) return prev;
+      return { ...prev, [convId]: [...existing, tag] };
+    });
   };
 
   const handleCloseConversation = async () => {
     if (!activeConversation?.id) return;
     try {
-      const res = await fetch(`http://localhost:5000/conversations/${activeConversation.id}/close`, {
-        method: "PATCH",
-      });
-      if (res.ok) {
-        fetchConversations();
-      }
+      await chatService.closeConversation(activeConversation.id);
+      fetchConversations();
     } catch (err) {
       console.error("Failed to close conversation:", err);
     }
   };
 
-  const filteredConversations = conversations.filter((c) => {
-    const matchesSearch = c.customer?.name?.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = statusFilter === "ALL" || c.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
   return (
-    <div className="h-[calc(100vh-6rem)] flex flex-col md:flex-row gap-4 rounded-2xl overflow-hidden">
-      {/* Conversations List Sidebar */}
-      <div className="w-full md:w-80 lg:w-96 flex flex-col border border-border/80 rounded-2xl bg-card shadow-sm overflow-hidden shrink-0">
-        <div className="p-4 border-b border-border space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-base flex items-center gap-2">
-              <MessageSquare className="size-5 text-primary" /> Chat CS Pelanggan
-            </h2>
-            <Badge variant="outline" className="text-xs">
-              {conversations.length} Active
-            </Badge>
-          </div>
-
-          <div className="relative">
-            <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
-            <Input
-              placeholder="Cari nama pelanggan..."
-              className="pl-9 h-9 text-xs"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-            {["ALL", "ASSIGNED", "QUEUED", "CLOSED"].map((st) => (
-              <Button
-                key={st}
-                variant={statusFilter === st ? "default" : "outline"}
-                size="xs"
-                onClick={() => setStatusFilter(st)}
-                className="text-[11px] h-7 px-2.5"
-              >
-                {st}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        {/* List Body */}
-        <div className="flex-1 overflow-y-auto divide-y divide-border/40">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="size-6 animate-spin text-primary" />
-            </div>
-          ) : filteredConversations.length === 0 ? (
-            <div className="text-center py-10 text-muted-foreground text-xs p-4">
-              Tidak ada obrolan ditemukan.
-            </div>
-          ) : (
-            filteredConversations.map((conv) => {
-              const isSelected = activeConversation?.id === conv.id;
-              return (
-                <div
-                  key={conv.id}
-                  onClick={() => setActiveConversation(conv)}
-                  className={`p-3.5 flex items-start gap-3 cursor-pointer transition-all ${
-                    isSelected ? "bg-primary/10 border-l-4 border-l-primary" : "hover:bg-muted/40"
-                  }`}
-                >
-                  <Avatar className="size-10 shrink-0">
-                    <AvatarImage src={conv.customer?.photoUrl || ""} />
-                    <AvatarFallback className="bg-primary/20 text-primary font-bold text-xs">
-                      {conv.customer?.name ? conv.customer.name.substring(0, 2).toUpperCase() : "PL"}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs truncate">{conv.customer?.name || "Pelanggan"}</span>
-                      <Badge
-                        variant={conv.status === "ASSIGNED" ? "default" : conv.status === "QUEUED" ? "secondary" : "outline"}
-                        className="text-[9px] px-1.5 py-0"
-                      >
-                        {conv.status}
-                      </Badge>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground truncate mt-1">
-                      {conv.messages?.[0]?.content || "Obrolan dimulai..."}
-                    </p>
-                  </div>
-                </div>
-              );
-            })
+    <>
+      <div
+        className="grid h-[calc(100vh-6rem)] min-h-0 min-w-0 flex-1 grid-cols-1 overflow-hidden shadow-sm transition-[grid-template-columns] duration-300 ease-out *:min-h-0 *:min-w-0 md:grid-cols-[22.5rem_minmax(0,1fr)] md:*:first:border-r lg:grid-cols-[22.5rem_minmax(0,1fr)_var(--profile-width)] rounded-2xl border border-border/80 bg-card"
+        style={
+          {
+            "--profile-width": showProfile ? "20rem" : "0rem",
+          } as CSSProperties
+        }
+      >
+        {/* Column 1: Conversations List */}
+        <ChatConversationList
+          conversations={conversations}
+          selectedId={activeConversation?.id || null}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          onSelectConversation={(conv) => {
+            setActiveConversation(conv);
+            setShowThread(true);
+          }}
+          pinnedIds={pinnedIds}
+          snoozedIds={snoozedIds}
+          tagsMap={tagsMap}
+          onTogglePin={handleTogglePin}
+          className={cn(
+            "transition-transform duration-300 ease-out will-change-transform max-md:col-start-1 max-md:row-start-1",
+            showThread && "max-md:pointer-events-none max-md:-translate-x-full",
           )}
-        </div>
-      </div>
+        />
 
-      {/* Main Conversation Stream */}
-      <div className="flex-1 flex flex-col border border-border/80 rounded-2xl bg-card shadow-sm overflow-hidden min-w-0">
+        {/* Column 2: Chat Thread Stream */}
         {activeConversation ? (
-          <>
-            {/* Conversation Header */}
-            <div className="p-4 border-b border-border bg-card/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <Avatar className="size-10 border border-border">
-                  <AvatarImage src={activeConversation.customer?.photoUrl || ""} />
-                  <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
-                    {activeConversation.customer?.name ? activeConversation.customer.name.substring(0, 2).toUpperCase() : "PL"}
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <h3 className="font-bold text-sm leading-tight">
-                    {activeConversation.customer?.name || "Pelanggan"}
-                  </h3>
-                  <span className="text-[11px] text-muted-foreground block">
-                    {activeConversation.customer?.phone || activeConversation.customer?.email || "No contact info"}
-                  </span>
-                </div>
-              </div>
-
-              {/* CS Action Buttons */}
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsForwardOpen(true)}
-                  className="h-8 text-xs font-semibold"
-                >
-                  <Share2 className="mr-1.5 size-3.5 text-indigo-500" /> Forward Staf
-                </Button>
-
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={() => setIsCreateOrderOpen(true)}
-                  className="h-8 text-xs font-semibold shadow-xs"
-                >
-                  <ShoppingCart className="mr-1.5 size-3.5" /> Jadikan Order
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleCloseConversation}
-                  className="h-8 text-xs text-muted-foreground hover:text-destructive"
-                  title="Selesaikan & Tutup Obrolan"
-                >
-                  <XCircle className="size-4" />
-                </Button>
-              </div>
-            </div>
-
-            {/* Internal Forward Banner if present */}
-            {activeConversation.forwards && activeConversation.forwards.length > 0 && (
-              <div className="bg-indigo-500/10 border-b border-indigo-500/20 p-2.5 px-4 flex items-center justify-between text-xs text-indigo-600 dark:text-indigo-400">
-                <span className="font-medium">
-                  📌 Forward Internal dari {activeConversation.forwards[0].forwardedBy?.name}: "{activeConversation.forwards[0].note}"
-                </span>
-                <Badge variant="outline" className="text-[10px]">Catatan Internal</Badge>
-              </div>
+          <ChatThread
+            activeConversation={activeConversation}
+            messages={messages}
+            showBackButton={isMobile}
+            onBack={() => setShowThread(false)}
+            onOpenProfile={() => setShowProfile((prev) => !prev)}
+            onOpenForward={() => setIsForwardOpen(true)}
+            onOpenCreateOrder={() => setIsCreateOrderOpen(true)}
+            onCloseConversation={handleCloseConversation}
+            onSendMessage={handleSendMessage}
+            onTogglePin={() => handleTogglePin(activeConversation.id)}
+            onToggleSnooze={() => handleToggleSnooze(activeConversation.id)}
+            onAddTag={(tag) => handleAddTag(activeConversation.id, tag)}
+            isPinned={pinnedIds.has(activeConversation.id)}
+            tags={tagsMap[activeConversation.id] || []}
+            className={cn(
+              "transition-transform duration-300 ease-out will-change-transform max-md:col-start-1 max-md:row-start-1",
+              showThread ? "max-md:translate-x-0" : "max-md:pointer-events-none max-md:translate-x-full",
             )}
-
-            {/* Messages Timeline */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/40 dark:bg-slate-950/40">
-              {messages.map((msg) => {
-                const isStaff = msg.senderType === "STAFF";
-                const isSystem = msg.senderType === "SYSTEM";
-
-                if (isSystem) {
-                  return (
-                    <div key={msg.id} className="flex justify-center my-2">
-                      <div className="px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-semibold text-center max-w-md shadow-xs">
-                        {msg.content}
-                      </div>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div
-                    key={msg.id}
-                    className={`flex gap-2.5 max-w-[80%] ${
-                      isStaff ? "ml-auto flex-row-reverse" : "mr-auto flex-row"
-                    }`}
-                  >
-                    <Avatar className="size-7 shrink-0 mt-1">
-                      <AvatarFallback className={isStaff ? "bg-primary text-primary-foreground text-[10px]" : "bg-muted text-foreground text-[10px]"}>
-                        {isStaff ? "CS" : "PL"}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className={`space-y-1 ${isStaff ? "items-end" : "items-start"}`}>
-                      <div
-                        className={`p-3.5 rounded-2xl text-xs leading-relaxed shadow-xs ${
-                          isStaff
-                            ? "bg-primary text-primary-foreground rounded-tr-none"
-                            : "bg-card border border-border/80 text-foreground rounded-tl-none"
-                        }`}
-                      >
-                        {msg.content}
-
-                        {/* Order Reference Card */}
-                        {msg.referencedOrder && (
-                          <div className="mt-2.5 p-2.5 rounded-lg bg-background/20 border border-background/30 flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2">
-                              <Package className="size-4 shrink-0" />
-                              <span className="font-bold text-[11px]">{msg.referencedOrder.orderNumber}</span>
-                            </div>
-                            <span className="font-semibold text-[11px]">
-                              Rp {Number(msg.referencedOrder.totalAmount || 0).toLocaleString("id-ID")}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                      <span className="text-[10px] text-muted-foreground px-1 block">
-                        {new Date(msg.createdAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Input Form */}
-            <form onSubmit={handleSendMessage} className="p-3 border-t border-border bg-card flex items-center gap-2">
-              <Input
-                placeholder="Balas pesan pelanggan..."
-                className="h-10 text-xs flex-1"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-              />
-              <Button type="submit" size="sm" className="h-10 font-bold px-4">
-                <Send className="size-4 mr-1.5" /> Balas CS
-              </Button>
-            </form>
-          </>
+          />
         ) : (
-          <div className="flex flex-col items-center justify-center h-full text-center p-8 text-muted-foreground space-y-2">
-            <MessageSquare className="size-12" />
-            <p className="font-bold text-base">Pilih Percakapan Pelanggan</p>
-            <p className="text-xs">Klik salah satu obrolan di daftar sebelah kiri untuk membalas pesan.</p>
+          <div className="flex flex-col items-center justify-center h-full text-center p-8 text-muted-foreground">
+            Pilih obrolan pelanggan untuk memulai.
           </div>
         )}
+
+        {/* Column 3: Desktop Customer Profile Details */}
+        <div
+          aria-hidden={!showProfile}
+          className={cn(
+            "hidden overflow-hidden border-l border-border/80 transition-colors duration-300 lg:block",
+            !showProfile && "pointer-events-none border-l-transparent",
+          )}
+        >
+          <div
+            className={cn(
+              "h-full w-80 transition-[opacity,transform] duration-300 ease-out",
+              showProfile ? "translate-x-0 opacity-100" : "translate-x-full opacity-0",
+            )}
+          >
+            <ChatProfileDetails
+              customer={activeConversation?.customer}
+              tags={activeConversation?.id ? tagsMap[activeConversation.id] || [] : []}
+              onClose={() => setShowProfile(false)}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Sheets */}
+      {/* Tablet/Mobile Profile Sheet */}
+      {!isLg && (
+        <Sheet open={showProfile} onOpenChange={setShowProfile}>
+          <SheetContent side="right" className="w-80 p-0" showCloseButton={false}>
+            <SheetTitle className="sr-only">Profil Pelanggan</SheetTitle>
+            <SheetDescription className="sr-only">Detail kontak dan riwayat order pelanggan</SheetDescription>
+            <ChatProfileDetails
+              customer={activeConversation?.customer}
+              tags={activeConversation?.id ? tagsMap[activeConversation.id] || [] : []}
+              onClose={() => setShowProfile(false)}
+            />
+          </SheetContent>
+        </Sheet>
+      )}
+
+      {/* Action Sheets */}
       {activeConversation && (
         <>
           <ForwardSheet
@@ -428,6 +259,6 @@ export default function StaffChatDashboardPage() {
           />
         </>
       )}
-    </div>
+    </>
   );
 }

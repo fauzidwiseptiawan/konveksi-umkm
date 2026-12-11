@@ -19,6 +19,19 @@ export class JwtAuthGuard extends AuthGuard("jwt") {
       return true;
     }
 
+    const request = context.switchToHttp().getRequest();
+    const path: string = request.path || request.url || "";
+
+    // Skip global Staff JwtAuthGuard KHUSUS untuk rute pelanggan (/me dan /auth/customer)
+    if (
+      path.startsWith("/api/v1/me") ||
+      path.startsWith("/me") ||
+      path.startsWith("/api/v1/auth/customer") ||
+      path.startsWith("/auth/customer")
+    ) {
+      return true;
+    }
+
     return super.canActivate(context);
   }
 }

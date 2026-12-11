@@ -53,9 +53,7 @@ export function DashboardPermissionGuard({ children }: { children: ReactNode }) 
   const isAllowed = hasPermission(requiredPermission);
 
   if (!isAllowed) {
-    const permString = Array.isArray(requiredPermission)
-      ? requiredPermission.join(", ")
-      : requiredPermission;
+    const permString = Array.isArray(requiredPermission) ? requiredPermission.join(", ") : requiredPermission;
 
     return (
       <div className="flex h-[80vh] w-full flex-col items-center justify-center p-4 text-center">

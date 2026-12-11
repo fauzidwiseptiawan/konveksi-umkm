@@ -4,6 +4,14 @@ import { QueryReportInput } from "./dto/query-report.schema";
 import { UpdateAlertRuleInput } from "./dto/update-alert-rule.schema";
 import { AlertType } from "@prisma/client";
 
+function formatRupiah(amount: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
 @Injectable()
 export class ReportsService {
   constructor(private readonly repository: ReportsRepository) {}
@@ -18,7 +26,7 @@ export class ReportsService {
   }
 
   /**
-   * 1. Executive Dashboard (5 KPI Inti + Summary Risk)
+   * 1. Executive Dashboard (5 KPI Inti + Summary Risk + Text Narrative Insight)
    */
   async getExecutiveDashboard(query: QueryReportInput) {
     const { startDate, endDate } = this.parseDateRange(query);
@@ -88,6 +96,22 @@ export class ReportsService {
       }
     });
 
+    // Dynamic Health Status & Text Narrative Generation
+    let healthStatus: "SEHAT" | "WASPADA" | "KRITIS" = "SEHAT";
+    if (criticalStockCount > 3 || totalOverdueAR > 5000000 || fpyRate < 80) {
+      healthStatus = criticalStockCount > 8 || totalOverdueAR > 15000000 || fpyRate < 60 ? "KRITIS" : "WASPADA";
+    }
+
+    const summaryText = `Kondisi operasional konveksi saat ini dalam status [${healthStatus}]. Total omzet tercatat ${formatRupiah(totalRevenue)} dengan estimasi margin kotor ${estimatedMargin}%. Tingkat pengiriman tepat waktu berada di angka ${onTimeCompletionRate}% dan kelulusan QC FPY sebesar ${fpyRate}%. Terdapat ${criticalStockCount} item bahan baku dalam batas kritis serta total piutang jatuh tempo (overdue) sebesar ${formatRupiah(totalOverdueAR)}.`;
+
+    const insights = [
+      `Omzet & Margin: Total pendapatan mencapai ${formatRupiah(totalRevenue)} dengan estimasi margin kotor ${estimatedMargin}%.`,
+      `Kualitas Produksi (FPY): Tingkat QC First Pass Yield adalah ${fpyRate}% dengan persentase reject rate ${rejectRate}%.`,
+      `Ketepatan Waktu: ${onTimeCompletionRate}% pesanan diselesaikan tepat waktu sesuai deadline yang ditentukan.`,
+      `Manajemen Stok: Ada ${criticalStockCount} jenis bahan baku yang berada pada/di bawah batas stok minimum.`,
+      `Kesehatan Piutang: Total piutang usaha tertahan adalah ${formatRupiah(totalUnpaidAR)}, di mana ${formatRupiah(totalOverdueAR)} di antaranya telah melebihi tanggal jatuh tempo.`,
+    ];
+
     return {
       period: {
         startDate: startDate ? startDate.toISOString() : "All-time",
@@ -104,6 +128,9 @@ export class ReportsService {
         totalUnpaidAR,
         totalOverdueAR,
       },
+      healthStatus,
+      summaryText,
+      insights,
       activeAlertsCount: criticalStockCount + (totalOverdueAR > 0 ? 1 : 0),
     };
   }
@@ -119,17 +146,23 @@ export class ReportsService {
     ]);
 
     const stageSummary: Record<string, { total: number; done: number; inProgress: number; pending: number }> = {};
+    let totalDoneLogs = 0;
+
     productionLogs.forEach((log) => {
       if (!stageSummary[log.stage]) {
         stageSummary[log.stage] = { total: 0, done: 0, inProgress: 0, pending: 0 };
       }
       stageSummary[log.stage].total += 1;
-      if (log.status === "DONE") stageSummary[log.stage].done += 1;
-      else if (log.status === "IN_PROGRESS") stageSummary[log.stage].inProgress += 1;
-      else if (log.status === "PENDING") stageSummary[log.stage].pending += 1;
+      if (log.status === "DONE") {
+        stageSummary[log.stage].done += 1;
+        totalDoneLogs += 1;
+      } else if (log.status === "IN_PROGRESS") {
+        stageSummary[log.stage].inProgress += 1;
+      } else if (log.status === "PENDING") {
+        stageSummary[log.stage].pending += 1;
+      }
     });
 
-    // Hitung rata-rata cycle time per order (dalam jam)
     const cycleTimesHours: number[] = [];
     orders.forEach((o) => {
       if ((o.status === "DELIVERED" || o.status === "READY") && o.createdAt && o.updatedAt) {
@@ -143,9 +176,12 @@ export class ReportsService {
         ? Number((cycleTimesHours.reduce((a, b) => a + b, 0) / cycleTimesHours.length).toFixed(1))
         : 0;
 
+    const summaryText = `Evaluasi produksi pada ${orders.length} order menunjukkan rata-rata cycle time pengerjaan adalah ${avgCycleTimeHours} jam. Sebanyak ${totalDoneLogs} dari ${productionLogs.length} log pengerjaan tahap produksi telah diselesaikan dengan sukses.`;
+
     return {
       totalOrdersEvaluated: orders.length,
       avgCycleTimeHours,
+      summaryText,
       stageSummary,
     };
   }
@@ -179,11 +215,14 @@ export class ReportsService {
       }
     });
 
+    const summaryText = `Sistem mencatat ${rawMaterials.length} jenis bahan baku terdaftar. Terdapat ${criticalItems.length} item bahan baku dalam kondisi stok kritis/habis yang memerlukan restock segera. Total limbah/waste terpangkas adalah ${totalWasteQty} unit.`;
+
     return {
       totalRawMaterialTypes: rawMaterials.length,
       criticalItemsCount: criticalItems.length,
       criticalItems,
       totalWasteQtyRecorded: totalWasteQty,
+      summaryText,
     };
   }
 
@@ -237,12 +276,10 @@ export class ReportsService {
       }
     });
 
-    // Top Products sorted by Total Qty
     const topProducts = Object.values(productSalesMap)
       .sort((a, b) => b.totalQty - a.totalQty)
       .slice(0, limit);
 
-    // Repeat Customer Calculation
     const customerList = Object.values(customerSalesMap);
     const repeatCustomersCount = customerList.filter((c) => c.orderCount > 1).length;
     const repeatCustomerRatePercent =
@@ -250,13 +287,18 @@ export class ReportsService {
         ? Number(((repeatCustomersCount / customerList.length) * 100).toFixed(1))
         : 0;
 
+    const avgOrderValue = totalOrders > 0 ? Number((totalRevenue / totalOrders).toFixed(2)) : 0;
+
+    const summaryText = `Total ${totalOrders} transaksi order terproses menghasilkan omzet penjualan ${formatRupiah(totalRevenue)} dengan Average Order Value (AOV) sebesar ${formatRupiah(avgOrderValue)}. Tingkat pelanggan setia (repeat customer) mencapai ${repeatCustomerRatePercent}%.`;
+
     return {
       totalOrders,
       totalRevenue,
-      averageOrderValue: totalOrders > 0 ? Number((totalRevenue / totalOrders).toFixed(2)) : 0,
+      averageOrderValue: avgOrderValue,
       repeatCustomerRatePercent,
       topProducts,
       topCustomers: customerList.sort((a, b) => b.totalSpent - a.totalSpent).slice(0, limit),
+      summaryText,
     };
   }
 
@@ -308,6 +350,8 @@ export class ReportsService {
       }
     });
 
+    const summaryText = `Total piutang usaha yang belum dilunasi mencapai ${formatRupiah(totalUnpaidAR)} dari ${agingDetails.length} faktur belum lunas. Sebesar ${formatRupiah(overdue60AR)} diantaranya berumur >60 hari yang membutuhkan penanganan khusus.`;
+
     return {
       totalUnpaidAR,
       agingBuckets: {
@@ -317,6 +361,7 @@ export class ReportsService {
       },
       unpaidInvoicesCount: agingDetails.length,
       agingDetails,
+      summaryText,
     };
   }
 

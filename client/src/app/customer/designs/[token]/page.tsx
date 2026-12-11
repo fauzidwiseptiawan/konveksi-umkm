@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Shirt,
   Sparkles,
-  User
+  User,
 } from "lucide-react";
 import { use, useState } from "react";
 import { toast } from "sonner";
@@ -22,14 +22,7 @@ import { AppImage } from "@/components/ui/app-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useApproveDesignPublic,
@@ -53,9 +46,7 @@ function formatDate(dateStr?: string | null): string {
   }
 }
 
-export default function CustomerReviewPage({
-  params,
-}: CustomerReviewPageProps) {
+export default function CustomerReviewPage({ params }: CustomerReviewPageProps) {
   const { token } = use(params);
 
   const { data: design, isLoading, isError, error } = useDesignPublic(token);
@@ -75,12 +66,8 @@ export default function CustomerReviewPage({
           <Palette className="size-7" />
         </div>
         <Loader2 className="size-6 animate-spin text-primary mb-2" />
-        <h2 className="font-bold text-lg text-foreground">
-          Memuat Pratinjau Desain...
-        </h2>
-        <p className="text-xs text-muted-foreground mt-1">
-          Mengambil berkas artwork &amp; spesifikasi pesanan Anda.
-        </p>
+        <h2 className="font-bold text-lg text-foreground">Memuat Pratinjau Desain...</h2>
+        <p className="text-xs text-muted-foreground mt-1">Mengambil berkas artwork &amp; spesifikasi pesanan Anda.</p>
       </div>
     );
   }
@@ -91,9 +78,7 @@ export default function CustomerReviewPage({
         <div className="flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive mb-4">
           <Sparkles className="size-7" />
         </div>
-        <h2 className="font-bold text-xl text-foreground">
-          Link Review Tidak Ditemukan
-        </h2>
+        <h2 className="font-bold text-xl text-foreground">Link Review Tidak Ditemukan</h2>
         <p className="text-xs text-muted-foreground max-w-md mt-1 mb-6">
           {error instanceof ApiClientError
             ? error.message
@@ -105,11 +90,7 @@ export default function CustomerReviewPage({
 
   const revisions = design.revisions || [];
   const currentRevision = revisions[activeRevisionIndex] || revisions[0];
-  const mockupUrl =
-    currentRevision?.filePngUrl ||
-    currentRevision?.fileUrl ||
-    currentRevision?.mockupUrl ||
-    null;
+  const mockupUrl = currentRevision?.filePngUrl || currentRevision?.fileUrl || currentRevision?.mockupUrl || null;
   const isApproved = design.status === "APPROVED";
   const isRevisionRequested = design.status === "REVISION_REQUESTED";
 
@@ -143,9 +124,7 @@ export default function CustomerReviewPage({
       { token, notes: revisionNotes },
       {
         onSuccess: () => {
-          toast.success(
-            "Catatan revisi berhasil dikirim ke tim desainer kami.",
-          );
+          toast.success("Catatan revisi berhasil dikirim ke tim desainer kami.");
           setRevisionDialogOpen(false);
           setRevisionNotes("");
         },
@@ -169,9 +148,7 @@ export default function CustomerReviewPage({
             K
           </div>
           <div>
-            <h1 className="font-extrabold text-base lg:text-lg leading-tight tracking-tight">
-              ERP Konveksi Studio
-            </h1>
+            <h1 className="font-extrabold text-base lg:text-lg leading-tight tracking-tight">ERP Konveksi Studio</h1>
             <p className="text-[11px] text-muted-foreground font-medium">
               Portal Persetujuan Desain Sablon &amp; Garment Pelanggan
             </p>
@@ -202,12 +179,9 @@ export default function CustomerReviewPage({
           <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-900 dark:text-emerald-300 flex items-center gap-3 shadow-xs">
             <ShieldCheck className="size-6 text-emerald-600 shrink-0" />
             <div className="text-xs">
-              <p className="font-bold text-sm">
-                Desain Ini Telah Disetujui (ACC)
-              </p>
+              <p className="font-bold text-sm">Desain Ini Telah Disetujui (ACC)</p>
               <p className="opacity-90">
-                Pesanan Anda telah dijadwalkan untuk proses cetak sablon &amp;
-                pembuatan bahan di pabrik konveksi.
+                Pesanan Anda telah dijadwalkan untuk proses cetak sablon &amp; pembuatan bahan di pabrik konveksi.
               </p>
             </div>
           </div>
@@ -219,8 +193,7 @@ export default function CustomerReviewPage({
             <div className="text-xs">
               <p className="font-bold text-sm">Catatan Revisi Terkirim</p>
               <p className="opacity-90">
-                Tim desainer kami sedang memproses permintaan revisi Anda. Anda
-                akan menerima pembaruan berkas segera.
+                Tim desainer kami sedang memproses permintaan revisi Anda. Anda akan menerima pembaruan berkas segera.
               </p>
             </div>
           </div>
@@ -235,10 +208,7 @@ export default function CustomerReviewPage({
                   <Shirt className="size-4 text-primary" />
                   <CardTitle className="text-xs font-bold uppercase tracking-wider">
                     Pratinjau Mockup Pakaian (Versi #
-                    {currentRevision?.versionNumber ??
-                      currentRevision?.revisionNumber ??
-                      1}
-                    )
+                    {currentRevision?.versionNumber ?? currentRevision?.revisionNumber ?? 1})
                   </CardTitle>
                 </div>
                 {revisions.length > 1 && (
@@ -261,9 +231,7 @@ export default function CustomerReviewPage({
               {/* Version History Selector Tabs */}
               {revisions.length > 1 && (
                 <div className="border-t bg-muted/20 p-3 flex items-center gap-2 overflow-x-auto">
-                  <span className="text-[11px] font-semibold text-muted-foreground shrink-0 px-2">
-                    Riwayat Versi:
-                  </span>
+                  <span className="text-[11px] font-semibold text-muted-foreground shrink-0 px-2">Riwayat Versi:</span>
                   {revisions.map((rev, idx) => (
                     <button
                       key={rev.id}
@@ -275,8 +243,7 @@ export default function CustomerReviewPage({
                           : "bg-background border text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      Versi #
-                      {rev.versionNumber ?? rev.revisionNumber ?? idx + 1}
+                      Versi #{rev.versionNumber ?? rev.revisionNumber ?? idx + 1}
                     </button>
                   ))}
                 </div>
@@ -297,9 +264,7 @@ export default function CustomerReviewPage({
               <CardContent className="p-5 text-xs space-y-4">
                 <div className="flex items-center justify-between border-b pb-3">
                   <div>
-                    <span className="text-[11px] text-muted-foreground block">
-                      Nama Karya Desain
-                    </span>
+                    <span className="text-[11px] text-muted-foreground block">Nama Karya Desain</span>
                     <span className="font-bold text-sm text-foreground">
                       {design.title || "Spesifikasi Desain Sablon"}
                     </span>
@@ -311,18 +276,14 @@ export default function CustomerReviewPage({
 
                 <div className="grid grid-cols-2 gap-4 pt-1">
                   <div>
-                    <span className="text-[11px] text-muted-foreground block">
-                      Pemilik Pesanan (Customer)
-                    </span>
+                    <span className="text-[11px] text-muted-foreground block">Pemilik Pesanan (Customer)</span>
                     <span className="font-semibold text-foreground flex items-center gap-1.5 mt-0.5">
                       <User className="size-3.5 text-primary" />
                       {design.order?.customer?.name || "-"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] text-muted-foreground block">
-                      Kode Order Trx
-                    </span>
+                    <span className="text-[11px] text-muted-foreground block">Kode Order Trx</span>
                     <span className="font-semibold text-foreground mt-0.5 block font-mono">
                       {design.order?.orderNumber || "-"}
                     </span>
@@ -342,9 +303,7 @@ export default function CustomerReviewPage({
 
                 <div className="pt-2 border-t flex items-center justify-between text-[11px] text-muted-foreground">
                   <span>Terakhir diperbarui:</span>
-                  <span className="font-medium text-foreground">
-                    {formatDate(design.updatedAt)}
-                  </span>
+                  <span className="font-medium text-foreground">{formatDate(design.updatedAt)}</span>
                 </div>
               </CardContent>
             </Card>
@@ -356,9 +315,8 @@ export default function CustomerReviewPage({
                 Konfirmasi Persetujuan Anda
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Silakan periksa detail posisi artwork, warna, dan ukuran mockup di
-                atas. Anda dapat menyetujui desain ini atau meminta revisi jika
-                memerlukan penyesuaian.
+                Silakan periksa detail posisi artwork, warna, dan ukuran mockup di atas. Anda dapat menyetujui desain
+                ini atau meminta revisi jika memerlukan penyesuaian.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -399,16 +357,14 @@ export default function CustomerReviewPage({
               Konfirmasi Persetujuan Desain (ACC)
             </SheetTitle>
             <SheetDescription className="text-xs">
-              Dengan menyetujui desain ini, Anda memberikan instruksi kepada tim
-              pabrik untuk memulai produksi cetak sablon &amp; jahitan.
+              Dengan menyetujui desain ini, Anda memberikan instruksi kepada tim pabrik untuk memulai produksi cetak
+              sablon &amp; jahitan.
             </SheetDescription>
           </SheetHeader>
 
           <div className="py-6 space-y-4 text-xs">
             <div className="space-y-2">
-              <label className="font-semibold text-foreground block">
-                Catatan Tambahan (Opsional)
-              </label>
+              <label className="font-semibold text-foreground block">Catatan Tambahan (Opsional)</label>
               <Textarea
                 placeholder="Contoh: Desain sudah sesuai, warna sablon putih tajam. Silakan lanjut cetak."
                 value={approvalNotes}
@@ -419,11 +375,7 @@ export default function CustomerReviewPage({
           </div>
 
           <SheetFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setApproveDialogOpen(false)}
-              className="rounded-xl text-xs"
-            >
+            <Button variant="outline" onClick={() => setApproveDialogOpen(false)} className="rounded-xl text-xs">
               Batal
             </Button>
             <Button
@@ -451,8 +403,7 @@ export default function CustomerReviewPage({
               Permintaan Revisi Desain
             </SheetTitle>
             <SheetDescription className="text-xs">
-              Tuliskan detail perubahan warna, posisi artwork, atau komponen yang
-              perlu disesuaikan oleh tim desainer.
+              Tuliskan detail perubahan warna, posisi artwork, atau komponen yang perlu disesuaikan oleh tim desainer.
             </SheetDescription>
           </SheetHeader>
 
@@ -471,11 +422,7 @@ export default function CustomerReviewPage({
           </div>
 
           <SheetFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setRevisionDialogOpen(false)}
-              className="rounded-xl text-xs"
-            >
+            <Button variant="outline" onClick={() => setRevisionDialogOpen(false)} className="rounded-xl text-xs">
               Batal
             </Button>
             <Button
